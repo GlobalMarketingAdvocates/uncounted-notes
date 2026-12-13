@@ -1,4 +1,4 @@
-/* Uncounted pure-logic tests. Run: node tests/run-tests.js */
+/* Mindtrotter pure-logic tests. Run: node tests/run-tests.js */
 "use strict";
 const assert = require("assert");
 const U = require("../app.js");

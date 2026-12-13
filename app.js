@@ -1,5 +1,5 @@
 /*
- * Uncounted — local-first notes for Mem / Evernote refugees.
+ * Mindtrotter — local-first notes for Mem / Evernote refugees.
  *
  * Architecture (phase-2 ready, no rewrite needed):
  *   UI  ->  NoteStore interface  ->  IndexedDBNoteStore (v1, this file)
@@ -1291,7 +1291,7 @@
       var url = URL.createObjectURL(blob);
       var a = document.createElement("a");
       a.href = url;
-      a.download = "uncounted-export-" + new Date().toISOString().slice(0, 10) + ".zip";
+      a.download = "mindtrotter-export-" + new Date().toISOString().slice(0, 10) + ".zip";
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
       setStatus("Exported " + notes.length + " notes as Markdown ZIP. Yours, anytime.");
@@ -1303,14 +1303,14 @@
     if (!guardWrite("add notes")) return;
     var now = Date.now();
     var samples = [
-      { title: "Welcome to Uncounted", collections: ["Getting started"], tags: ["welcome"],
+      { title: "Welcome to Mindtrotter", collections: ["Getting started"], tags: ["welcome"],
         body: "We never count your notes.\n\n- Import your **Mem ZIP** or **Evernote ENEX** above\n- Capture thoughts in the bar at the top\n- Pin what matters, archive what's done\n- Export a Markdown ZIP whenever you want\n\nGuest notes live in this browser; sign in free to sync. Export backups regularly.",
         createdAt: new Date(now - 86400000 * 2).toISOString(), pinned: true },
       { title: "Moving from Mem checklist", collections: ["Getting started", "Migration"], tags: ["mem", "checklist"],
-        body: "1. Mem → Settings → Exports → Start new export\n2. Choose My Computer, tick audio only if you want recordings\n3. Download the ZIP when ready\n4. Drop it into Uncounted\n5. Repeat with a final export after December 18, 2026\n\nMem Chat history isn't in the export — nobody can import that part.",
+        body: "1. Mem → Settings → Exports → Start new export\n2. Choose My Computer, tick audio only if you want recordings\n3. Download the ZIP when ready\n4. Drop it into Mindtrotter\n5. Repeat with a final export after December 18, 2026\n\nMem Chat history isn't in the export — nobody can import that part.",
         createdAt: new Date(now - 86400000).toISOString() },
       { title: "Leaving Evernote checklist", collections: ["Migration"], tags: ["evernote", "checklist"],
-        body: "1. Open the Evernote **desktop** app (export doesn't exist on Web/phone)\n2. Decrypt any encrypted notes first\n3. Right-click each notebook → Export… → ENEX, all attributes ticked\n4. Drop every .enex file into Uncounted at once\n\nNested tags export flat — rename child tags to Parent/Child first if the hierarchy matters.",
+        body: "1. Open the Evernote **desktop** app (export doesn't exist on Web/phone)\n2. Decrypt any encrypted notes first\n3. Right-click each notebook → Export… → ENEX, all attributes ticked\n4. Drop every .enex file into Mindtrotter at once\n\nNested tags export flat — rename child tags to Parent/Child first if the hierarchy matters.",
         createdAt: new Date(now - 3600000).toISOString() }
     ].map(function (s) {
       return normalizeNote(Object.assign(s, { updatedAt: s.createdAt, source: "manual" }));
@@ -1347,7 +1347,7 @@
       return;
     }
     if (!key) {
-      answerBox.innerHTML = "<p><strong>No key, no AI — by design.</strong> Uncounted v1 has no AI server. " +
+      answerBox.innerHTML = "<p><strong>No key, no AI — by design.</strong> Mindtrotter v1 has no AI server. " +
         "Paste your own OpenAI API key above to enable ask-your-notes, or use full-text search, which is local and free.</p>";
       return;
     }
@@ -1422,8 +1422,8 @@
 
   /* ---------- wiring ---------- */
   function applyBrand() {
-    var name = (window.UNCOUNTED_CONFIG || {}).appName || "Uncounted";
-    document.title = document.title.replace(/Uncounted/g, name);
+    var name = (window.UNCOUNTED_CONFIG || {}).appName || "Mindtrotter";
+    document.title = document.title.replace(/Mindtrotter/g, name);
     document.querySelectorAll("[data-brand-text]").forEach(function (el) {
       el.textContent = name;
     });

@@ -1,6 +1,8 @@
-# Uncounted
+# Mindtrotter
 
-**We never count your notes.**
+**Your mind roams. Your notes follow. No feed, no rot.**
+
+We never count your notes.
 
 A local-first notes home for people moving from Mem (shutting down: read-only
 Dec 18, 2026, closes Jan 15, 2027) or leaving Evernote (50-note free tier,
@@ -9,7 +11,7 @@ Personal $7.99/month ($69.99/yr) or Pro $9.99/month ($99.99/yr) — the
 prices Evernote charged before the squeeze; migration first year half
 price. Paid plans never count notes; export anytime.
 
-Uncounted is an independent product. It is not affiliated with, endorsed by,
+Mindtrotter is an independent product. It is not affiliated with, endorsed by,
 or sponsored by Mem or Evernote. Mem and Evernote are trademarks of their
 respective owners, referenced here only to describe import compatibility.
 
@@ -26,7 +28,7 @@ respective owners, referenced here only to describe import compatibility.
   notebook; titles, body (lists/links/checkboxes flattened to markdown),
   tags (nested tags arrive flat from ENEX), created/updated dates, author,
   and embedded resources preserved. Encrypted sections export locked from
-  Evernote; Uncounted counts and flags them in the import report.
+  Evernote; Mindtrotter counts and flags them in the import report.
 - **Best-of-both shell** — Evernote familiarity (three panes:
   notebooks/collections + tags | note list with snippets/dates | editor,
   pin/archive, green accent) with Mem polish (capture-first bar, stream view,
@@ -74,18 +76,19 @@ function; 503 = "checkout opening soon"), web clipper, OCR.
 - Product UI carries **no hosting-provider branding** and only relative
   paths, so a custom domain swap needs no code changes.
 
-## Rename note (name is OPEN — James, Dec 13)
+## Name (FINAL — James, Dec 13, 2026)
 
-"Uncounted" is not final (Uncluttered suggested). Runtime brand (page
-title, logo text/mark, footer, FAQ heading) comes from one constant:
-`appName` in `config.js`. A full rename also touches: static landing
-copy in `index.html` (12 lines mention the name, incl. meta/title),
-sample-note text + export filename in `app.js`, storage keys
-(IndexedDB name, localStorage prefixes — renaming those orphans guest
-data, so keep or migrate), repo/domain/Supabase project names
-(director/James call). Approved line in hero/trial copy: "See your
-whole life already there — it just feels like your app again, before
-you pay the price you remember."
+**Mindtrotter** — wanderer + anti-brainrot positioning: "Your mind
+roams. Your notes follow. No feed, no rot." Renamed from the working
+name "Uncounted" Dec 13, 2026. Runtime brand comes from `appName` in
+`config.js`; static landing copy in `index.html`, sample-note text and
+export filename in `app.js` were renamed in the same pass. Internal
+storage keys (IndexedDB name, localStorage prefixes, config global)
+intentionally keep legacy "uncounted" names so guest data is not
+orphaned. Repo and Supabase project/org names also keep legacy names
+(invisible to users; renaming risks breakage). Approved line in
+hero/trial copy: "See your whole life already there — it just feels
+like your app again, before you pay the price you remember."
 
 ## James test checklist
 

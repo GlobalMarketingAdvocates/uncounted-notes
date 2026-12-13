@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uncounted — We never count your notes. Import from Mem or Evernote in minutes.</title>
+  <meta name="description" content="Moving from Mem or leaving Evernote? Drop your Mem ZIP or Evernote ENEX into Uncounted and keep your notes, collections, tags, and dates. Flat $6/mo founding price. No note caps. Export anytime.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c1917'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='36' fill='%23f59e0b' text-anchor='middle'%3EU%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+  <a class="skip-link" href="#app">Skip to your notes</a>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Uncounted home">
+      <span class="brand-mark" aria-hidden="true">U</span>
+      <span>Uncounted</span>
+    </a>
+    <nav aria-label="Main">
+      <a href="#from-mem">Moving from Mem</a>
+      <a href="#from-evernote">Leaving Evernote</a>
+      <a href="#migrate">How import works</a>
+      <a href="#app">Your notes</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <span class="auth-state" id="auth-state">Local only — sign in to sync</span>
+    <button class="button button-small button-ghost" type="button" id="auth-toggle">Sign in</button>
+    <a class="button button-small button-dark" href="#app">Import my notes — free</a>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">For people whose notes app started counting — or started closing.</p>
+        <h1 id="hero-title">Moving from Mem?<br>Leaving Evernote?<br><em>We never count your notes.</em></h1>
+        <p class="lede">Uncounted is a notes home with one flat price and no note caps, ever. Bring your whole library from Mem or Evernote in about two minutes — notes, collections, tags, and dates included — and leave whenever you want with a plain markdown export.</p>
+        <div class="hero-actions">
+          <label class="button button-primary" for="hero-file-input">Import my notes — free</label>
+          <input id="hero-file-input" class="visually-hidden" type="file" accept=".zip,.enex,.md,.markdown" multiple>
+          <a class="button button-ghost" href="#migrate">See how import works</a>
+        </div>
+        <ul class="promise-list">
+          <li><strong>Flat price.</strong> No note caps, no notebook ransom.</li>
+          <li><strong>Export anytime.</strong> Plain Markdown ZIP, whenever you want.</li>
+          <li><strong>Free to start.</strong> No card. Guest mode keeps notes in your browser; sign in free to sync them to your account.</li>
+        </ul>
+      </div>
+      <div class="hero-card" aria-label="Import preview">
+        <div class="hero-card-head">
+          <span class="dot dot-green" aria-hidden="true"></span>
+          <span class="dot" aria-hidden="true"></span>
+          <span class="dot" aria-hidden="true"></span>
+          <span class="hero-card-title">Your migration</span>
+        </div>
+        <div class="dropzone" id="hero-dropzone" tabindex="0" role="button" aria-label="Drop a Mem ZIP or Evernote ENEX file here, or press Enter to choose a file">
+          <p class="dropzone-big">Drop your export here</p>
+          <p>Mem <code>.zip</code> · Evernote <code>.enex</code> · Markdown <code>.md</code></p>
+          <p class="dropzone-note">Parsed on your device. Nothing is uploaded in v1.</p>
+        </div>
+        <dl class="migration-stats">
+          <div><dt>Notes</dt><dd>All of them</dd></div>
+          <div><dt>Tags &amp; collections</dt><dd>Preserved</dd></div>
+          <div><dt>Dates</dt><dd>Preserved</dd></div>
+          <div><dt>Note counter</dt><dd>Does not exist</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="trust-strip" aria-label="What v1 does and does not do">
+      <p><strong>Honest status:</strong> import, search, edit, export, accounts, and sync work today — free. Hosted AI and checkout are opening soon (AI is bring-your-own-key until then) — we would rather tell you that plainly than fake it.</p>
+    </section>
+
+
+    <section class="section" id="from-mem" aria-labelledby="from-mem-title">
+      <p class="eyebrow">Moving from Mem?</p>
+      <h2 id="from-mem-title">Your notes go read-only December 18.</h2>
+      <p class="section-body">Mem announced it's shutting down: notes turn read-only on <strong>December 18, 2026</strong>, and the service closes <strong>January 15, 2027</strong>. After that, the export on your computer is the only copy left. Don't just download a ZIP and let it sit in a folder — drop it into Uncounted and your notes are alive again: searchable, organized by your collections, dates intact. The import happens entirely in your browser. We never see your notes.</p>
+      <p class="section-body"><strong>Small print:</strong> do a first export now, and a final one after December 18 when nothing can change anymore. Mem Chat history and Mem's AI layer aren't in the export ZIP, so no importer can bring them.</p>
+    </section>
+
+    <section class="section" id="from-evernote" aria-labelledby="from-evernote-title">
+      <p class="eyebrow">Leaving Evernote?</p>
+      <h2 id="from-evernote-title">50 notes is not a free plan. It's a countdown.</h2>
+      <p class="section-body">Evernote's free plan now holds 50 notes on one device. Starter is $99 a year and stops at 1,000 notes. If your archive is bigger than that, the uncapped plan is $249.99 a year. Uncounted doesn't play that game: one flat founding price — <strong>$6 a month</strong> — whether you have 60 notes or 60,000. Export your notebooks as ENEX files, drop them in, and your tags and dates come with you.</p>
+      <p class="section-body"><strong>Small print:</strong> ENEX export only works in the Evernote desktop app for Mac or Windows. One file per notebook; import them all at once. Decrypt encrypted notes first — they export locked otherwise.</p>
+    </section>
+
+    <section class="section" id="migrate" aria-labelledby="migrate-title">
+      <p class="eyebrow">The 2-minute move</p>
+      <h2 id="migrate-title">Your history comes with you.</h2>
+      <div class="steps">
+        <article class="step-card">
+          <p class="step-num">1</p>
+          <h3>Export from Mem</h3>
+          <p>Mem → <strong>Settings → Exports → Start new export → My Computer → Start export</strong>, then Download when ready. Tick audio recordings only if you want meeting audio (transcripts come by default). Drop the ZIP here: notes, collection indexes, and attachments come across. If there's an <code>export-report.md</code> in the ZIP, read it — that's Mem flagging anything it couldn't include.</p>
+        </article>
+        <article class="step-card">
+          <p class="step-num">2</p>
+          <h3>Or export from Evernote</h3>
+          <p>Evernote desktop app (Mac/Windows only — not Web or phone): right-click a notebook → <strong>Export…</strong> → <strong>ENEX</strong>, leave every attribute ticked (tags, created date, author). Repeat per notebook, then drop all the <code>.enex</code> files here at once. The file name becomes the notebook.</p>
+        </article>
+        <article class="step-card">
+          <p class="step-num">3</p>
+          <h3>Search, write, leave anytime</h3>
+          <p>Full-text search across everything you brought. And if you ever want out, one click exports a clean Markdown ZIP — no hostage negotiations.</p>
+        </article>
+      </div>
+    </section>
+
+
+    <section class="section" id="best-of-both" aria-labelledby="best-title">
+      <p class="eyebrow">The best of both</p>
+      <h2 id="best-title">Evernote's familiarity. Mem's polish. Neither one's pricing.</h2>
+      <p class="section-body">Notebooks, tags, and a three-pane library your archive already knows how to live in — plus capture-first speed, collections a note can belong to more than one of, and optional ask-your-notes AI with your own key. What we left behind: note caps, device caps, $249.99 renewals, shutdown countdowns, and export held hostage.</p>
+      <div class="table-wrap">
+        <table class="feature-table">
+          <caption>What's live today vs. what's coming — if it's in the right column, it is not in the app yet.</caption>
+          <thead><tr><th scope="col">Feature</th><th scope="col">v1 — live today (free)</th><th scope="col">Phase 2 — founding plan</th></tr></thead>
+          <tbody>
+            <tr><td>Mem ZIP import (notes, collections, dates)</td><td>✅</td><td></td></tr>
+            <tr><td>Evernote ENEX import (notebooks, tags, dates)</td><td>✅</td><td></td></tr>
+            <tr><td>Three-pane library: notebooks/collections, tags, pin &amp; archive</td><td>✅</td><td></td></tr>
+            <tr><td>Capture-first editor + stream</td><td>✅</td><td></td></tr>
+            <tr><td>Full-text search, on-device</td><td>✅</td><td></td></tr>
+            <tr><td>Markdown ZIP export, anytime</td><td>✅</td><td></td></tr>
+            <tr><td>AI ask/search over your notes</td><td>✅ Bring your own API key</td><td>Hosted AI after revenue covers it</td></tr>
+            <tr><td>Accounts + sync across devices</td><td>✅ Free account, offline queue</td><td></td></tr>
+            <tr><td>Web clipper</td><td>—</td><td>✅</td></tr>
+            <tr><td>OCR (search text inside images/scans)</td><td>—</td><td>✅</td></tr>
+            <tr><td>Payments / founding plan billing</td><td>Free today; checkout opening soon</td><td>$6/mo, $36 migration first year</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section app-section" id="app" aria-labelledby="app-title">
+      <div class="app-heading">
+        <div>
+          <p class="eyebrow">Your notes, on your device</p>
+          <h2 id="app-title">The library</h2>
+        </div>
+        <p class="app-note" id="sync-note">Local only — sign in to sync. Guest notes live in this browser (IndexedDB); export a backup ZIP regularly.</p>
+      </div>
+
+      <div class="auth-panel" id="auth-panel" hidden>
+        <h3 id="auth-title">Sign in to sync your notes</h3>
+        <p id="auth-copy">Guest mode keeps notes in this browser only. Create a free account and your library syncs to your account — import, search, and export work the same.</p>
+        <form id="auth-form" class="auth-form">
+          <label class="field"><span>Email</span>
+            <input id="auth-email" type="email" autocomplete="email" required></label>
+          <label class="field"><span>Password</span>
+            <input id="auth-password" type="password" autocomplete="current-password" required minlength="6"></label>
+          <div class="auth-actions">
+            <button class="button button-primary" type="submit" id="auth-signin">Sign in</button>
+            <button class="button button-ghost" type="button" id="auth-signup">Create account</button>
+            <button class="button button-ghost" type="button" id="auth-signout" hidden>Sign out</button>
+          </div>
+        </form>
+        <p class="status" id="auth-status" role="status" aria-live="polite"></p>
+      </div>
+
+      <form class="capture-bar" id="capture-form">
+        <label class="visually-hidden" for="capture-input">Quick capture</label>
+        <input id="capture-input" type="text" placeholder="Capture a thought… (Mem-style, saves instantly to your stream)" autocomplete="off">
+        <button class="button button-primary" type="submit">Capture</button>
+        <button class="button button-ghost" id="capture-ask-button" type="button">Ask your notes</button>
+      </form>
+
+      <div class="view-tabs" role="tablist" aria-label="Library views">
+        <button type="button" role="tab" aria-selected="true" data-view="stream" class="view-tab is-active">Stream</button>
+        <button type="button" role="tab" aria-selected="false" data-view="all" class="view-tab">All notes</button>
+        <button type="button" role="tab" aria-selected="false" data-view="pinned" class="view-tab">Pinned</button>
+        <button type="button" role="tab" aria-selected="false" data-view="archived" class="view-tab">Archive</button>
+        <button type="button" role="tab" aria-selected="false" data-view="trash" class="view-tab">Trash</button>
+      </div>
+
+      <div class="toolbar" role="search">
+        <label class="field field-search">
+          <span>Search notes</span>
+          <input id="search-input" type="search" placeholder="Search title, body, or tags…" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>Notebook / collection</span>
+          <select id="collection-filter"><option value="">All notebooks</option></select>
+        </label>
+        <label class="field">
+          <span>Tag</span>
+          <select id="tag-filter"><option value="">All tags</option></select>
+        </label>
+        <label class="field">
+          <span>Sort</span>
+          <select id="sort-select">
+            <option value="updated-desc">Recently updated</option>
+            <option value="updated-asc">Oldest updated</option>
+            <option value="title-asc">Title A–Z</option>
+            <option value="created-desc">Recently created</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="app-actions">
+        <button class="button button-primary" id="new-note-button" type="button">+ New note</button>
+        <label class="button button-ghost" for="app-file-input">Import ZIP / ENEX</label>
+        <input id="app-file-input" class="visually-hidden" type="file" accept=".zip,.enex,.md,.markdown" multiple>
+        <button class="button button-ghost" id="export-button" type="button">Export Markdown ZIP</button>
+        <button class="button button-ghost" id="sample-button" type="button">Load sample notes</button>
+        <button class="button button-ghost" id="ask-toggle" type="button" aria-expanded="false" aria-controls="ask-panel">Ask your notes (BYO key)</button>
+      </div>
+
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+
+      <div class="ask-panel" id="ask-panel" hidden>
+        <h3>Ask your notes — optional, bring your own key</h3>
+        <p>Uncounted v1 has no AI server and no built-in AI. If you paste your own OpenAI API key, your question plus short excerpts from your top matching notes are sent from your browser directly to OpenAI. The key is stored only in this browser's local storage; clear it anytime. Never paste a key you do not control.</p>
+        <div class="ask-grid">
+          <label class="field">
+            <span>OpenAI API key (optional)</span>
+            <input id="ai-key-input" type="password" placeholder="sk-…" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>Model</span>
+            <input id="ai-model-input" type="text" value="gpt-4o-mini" autocomplete="off">
+          </label>
+          <div class="ask-key-actions">
+            <button class="button button-ghost button-small" id="ai-save-key" type="button">Save key in this browser</button>
+            <button class="button button-ghost button-small" id="ai-clear-key" type="button">Clear key</button>
+          </div>
+        </div>
+        <label class="field">
+          <span>Your question</span>
+          <input id="ai-question-input" type="text" placeholder="What did I decide about…?">
+        </label>
+        <button class="button button-primary" id="ai-ask-button" type="button">Ask</button>
+        <div class="ask-answer" id="ai-answer" aria-live="polite"></div>
+      </div>
+
+      <div class="library-grid">
+        <aside class="rail" aria-label="Notebooks, collections, tags, and files">
+          <h3>Notebooks &amp; collections</h3>
+          <ul class="rail-list" id="collection-list"></ul>
+          <h3>Tags</h3>
+          <ul class="rail-list" id="tag-list"></ul>
+          <h3>Files</h3>
+          <ul class="rail-list" id="file-list"></ul>
+        </aside>
+
+        <div class="note-list-wrap">
+          <p class="note-count" id="note-count"></p>
+          <ul class="note-list" id="note-list"></ul>
+          <div class="empty-state" id="empty-state" hidden>
+            <h3>Nothing here yet — and that is fixable in 2 minutes.</h3>
+            <p>Import your Mem ZIP or Evernote ENEX above, load the sample notes to look around, or write your first note. However many you bring, we will not count them.</p>
+          </div>
+        </div>
+
+        <article class="note-detail" id="note-detail" aria-label="Selected note"></article>
+      </div>
+    </section>
+
+    <section class="section" id="pricing" aria-labelledby="pricing-title">
+      <p class="eyebrow">Pricing without a counter</p>
+      <h2 id="pricing-title">One flat price. Every note welcome.</h2>
+      <div class="pricing-grid">
+        <article class="price-card price-card-featured">
+          <h3>Founding</h3>
+          <p class="price">$6<span>/month</span></p>
+          <p>For everyone who moves in during the founding window. Unlimited notes, unlimited collections, import and export included — because those are table stakes, not upsells.</p>
+          <button class="button button-primary" type="button" data-upgrade="founding">Upgrade — founding $6/mo</button>
+          <p class="price-note">Honest status: Uncounted is free right now — import, search, and sync your whole library today, no card required. Checkout is opening soon; until billing starts you pay nothing, and your notes are yours either way.</p>
+        </article>
+        <article class="price-card">
+          <h3>Migration first year</h3>
+          <p class="price">$36<span>first year</span></p>
+          <p>Coming from Mem or Evernote? Your first year is half price when checkout opens. Bring your export, keep your history, skip the $250 renewal surprise.</p>
+          <button class="button button-ghost" type="button" data-upgrade="migration">Upgrade — migration $36 first year</button>
+          <p class="price-note">No payment link yet — we will not invent one. Start importing free; pay only when sync and accounts ship. For reference, as of late 2026: Evernote Free holds 50 notes, Starter is $99/year capped at 1,000 notes, Advanced is $249.99/year, and Mem closes January 15, 2027.</p>
+        </article>
+        <article class="price-card">
+          <h3>The promise</h3>
+          <ul class="promise-list">
+            <li>We never count your notes.</li>
+            <li>Export to plain Markdown anytime, free.</li>
+            <li>Price changes apply to new members first, founders keep theirs.</li>
+            <li>If we ever shut down, export stays on until the last day.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <p class="eyebrow">Straight answers</p>
+      <h2 id="faq-title">FAQ</h2>
+      <div class="faq-list">
+        <details>
+          <summary>Where do my notes live in v1?</summary>
+          <p>Guest mode: in your browser's IndexedDB, on this device only — clearing site data deletes them, so export backups. Signed in: synced to your account (Supabase, row-level security — only you can read your rows), with a local cache for offline use.</p>
+        </details>
+        <details>
+          <summary>What exactly is preserved on import?</summary>
+          <p>Mem ZIP: Markdown body, frontmatter title/tags/dates/collections when present, folder path as collection, and attachment files. Evernote ENEX: title, body text with lists and links, tags, created/updated dates, embedded resources, and the export file name as the collection. Complex Evernote formatting (tables, checkboxes, ink) is flattened to readable text in v1.</p>
+        </details>
+        <details>
+          <summary>Is there AI search?</summary>
+          <p>Full-text search is built in and local. AI answers are optional bring-your-own-key: paste your own OpenAI key and only your question plus excerpts from top matching notes go to OpenAI, directly from your browser. Without a key, there is no AI — we will not pretend otherwise.</p>
+        </details>
+        <details>
+          <summary>Can I leave?</summary>
+          <p>Yes, in one click: Export Markdown ZIP gives you every note as a plain <code>.md</code> file with frontmatter, plus attachments. That ZIP re-imports here, and opens anywhere Markdown does.</p>
+        </details>
+        <details>
+          <summary>Why is the GitHub repo public? Is my data in it?</summary>
+          <p>GitHub Pages hosting is free for public repositories, so the app's code is public — anyone can read it and verify your notes never leave your browser. Your notes are stored only in your own browser. They are never uploaded, never committed, never seen by us. Public code, private notes.</p>
+        </details>
+        <details>
+          <summary>I'm from Mem — what about my chat history and AI organization?</summary>
+          <p>Mem's export ZIP contains your notes as markdown, collection indexes, and attachments — it doesn't include Mem Chat history or Mem's AI layer, so no tool can import those. Your collections come across; AI search over your notes is available with your own key.</p>
+        </details>
+        <details>
+          <summary>I'm from Evernote — do I have to export notebook by notebook?</summary>
+          <p>Yes — Evernote has no export-everything button, and export only exists in the desktop app. It's a few clicks per notebook, and you can drop all the ENEX files into Uncounted at once. Decrypt encrypted notes first; they export locked otherwise, and Uncounted will count and flag any it finds.</p>
+        </details>
+        <details>
+          <summary>What if I have a huge library?</summary>
+          <p>Import is client-side, so very large libraries depend on your browser's storage limits. Import in batches if needed, and keep your original export files as the master backup. No note-count cap on our side — the only limit is your device.</p>
+        </details>
+        <details>
+          <summary>Why “Uncounted”?</summary>
+          <p>Because the thing that pushed people out was counting: 50-note free tiers, 1,000-note caps, renewals that punish you for keeping your own thinking. Here, the counter does not exist.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <nav class="mobile-nav" aria-label="App">
+    <a href="#app">Library</a>
+    <a href="#app" id="mobile-capture-link">Capture</a>
+    <a href="#app" id="mobile-search-link">Search</a>
+    <a href="#pricing">Pricing</a>
+  </nav>
+
+  <footer class="site-footer">
+    <p><strong>Uncounted</strong> — we never count your notes.</p>
+    <p class="footer-note">Uncounted is an independent product. It is not affiliated with, endorsed by, or sponsored by Mem or Evernote. Mem and Evernote are trademarks of their respective owners, referenced here only to describe import compatibility.</p>
+    <p class="footer-note">v1 stores your notes only in your browser. No account, no tracking of note content.</p>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

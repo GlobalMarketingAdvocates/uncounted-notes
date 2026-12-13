@@ -1,0 +1,14 @@
+{
+  "name": "Mindtrotter",
+  "short_name": "Mindtrotter",
+  "description": "Your mind roams. Your notes follow. No feed, no rot.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#0b4d2e",
+  "theme_color": "#0b4d2e",
+  "icons": [
+    { "src": "assets/icon-combined.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "assets/icon-combined.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

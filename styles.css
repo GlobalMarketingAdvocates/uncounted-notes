@@ -408,3 +408,15 @@ body.is-dragging-file::after {
 .hero-line { font-size: 1.12rem; font-weight: 600; color: var(--green-dark); max-width: 34rem; }
 
 [hidden] { display: none !important; }
+
+/* ---------- brand assets (Dec 13) ---------- */
+.brand-icon { width: 40px; height: 40px; border-radius: 10px; display: block; }
+.brand-wordmark { height: 34px; width: auto; display: block; }
+.brand-combined { display: none; border-radius: 11px; }
+.hero-app-icon { display: none; border-radius: 24px; box-shadow: var(--shadow); margin-bottom: 1.2rem; }
+@media (max-width: 760px) {
+  .brand-icon, .brand-wordmark { display: none; }
+  .brand-combined { display: block; width: 46px; height: 46px; }
+  .hero-app-icon { display: block; }
+  .site-header { padding-top: 0.55rem; padding-bottom: 0.55rem; }
+}

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Uncounted — We never count your notes. Import from Mem or Evernote in minutes.</title>
-  <meta name="description" content="Moving from Mem or leaving Evernote? Drop your Mem ZIP or Evernote ENEX into Uncounted and keep your notes, collections, tags, and dates. Flat $6/mo founding price. No note caps. Export anytime.">
+  <meta name="description" content="Moving from Mem or leaving Evernote? Drop your Mem ZIP or Evernote ENEX into Uncounted and keep your notes, collections, tags, and dates. 14-day free trial, then Personal $7.99/mo. No note caps on paid plans. Export anytime.">
   <link rel="stylesheet" href="styles.css">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c1917'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='36' fill='%23f59e0b' text-anchor='middle'%3EU%3C/text%3E%3C/svg%3E">
 </head>
@@ -13,7 +13,7 @@
   <header class="site-header">
     <a class="brand" href="#top" aria-label="Uncounted home">
       <span class="brand-mark" aria-hidden="true">U</span>
-      <span>Uncounted</span>
+      <span data-brand-text>Uncounted</span>
     </a>
     <nav aria-label="Main">
       <a href="#from-mem">Moving from Mem</a>
@@ -25,7 +25,8 @@
     </nav>
     <span class="auth-state" id="auth-state">Local only — sign in to sync</span>
     <button class="button button-small button-ghost" type="button" id="auth-toggle">Sign in</button>
-    <a class="button button-small button-dark" href="#app">Import my notes — free</a>
+    <button class="button button-small button-ghost" type="button" id="admin-toggle" hidden>Admin</button>
+    <a class="button button-small button-primary header-import" href="#app">Import from Mem / Evernote</a>
   </header>
 
   <main id="top">
@@ -33,16 +34,17 @@
       <div class="hero-copy">
         <p class="eyebrow">For people whose notes app started counting — or started closing.</p>
         <h1 id="hero-title">Moving from Mem?<br>Leaving Evernote?<br><em>We never count your notes.</em></h1>
-        <p class="lede">Uncounted is a notes home with one flat price and no note caps, ever. Bring your whole library from Mem or Evernote in about two minutes — notes, collections, tags, and dates included — and leave whenever you want with a plain markdown export.</p>
+        <p class="lede">Uncounted is a notes home with a 14-day free trial and paid plans that never count your notes. Bring your whole library from Mem or Evernote in about two minutes — notes, collections, tags, and dates included — and leave whenever you want with a plain markdown export.</p>
         <div class="hero-actions">
-          <label class="button button-primary" for="hero-file-input">Import my notes — free</label>
+          <label class="button button-primary button-import" for="hero-file-input">Import from Mem / Evernote — free trial</label>
           <input id="hero-file-input" class="visually-hidden" type="file" accept=".zip,.enex,.md,.markdown" multiple>
           <a class="button button-ghost" href="#migrate">See how import works</a>
         </div>
+        <p class="hero-line">See your whole life already there — it just feels like your app again, before you pay the price you remember.</p>
         <ul class="promise-list">
-          <li><strong>Flat price.</strong> No note caps, no notebook ransom.</li>
+          <li><strong>14-day free trial.</strong> Full access, no card — import everything and see it preserved.</li>
           <li><strong>Export anytime.</strong> Plain Markdown ZIP, whenever you want.</li>
-          <li><strong>Free to start.</strong> No card. Guest mode keeps notes in your browser; sign in free to sync them to your account.</li>
+          <li><strong>The old happy price.</strong> Personal $7.99/mo, Pro $9.99/mo — what Evernote charged before the squeeze. Paid plans never count notes.</li>
         </ul>
       </div>
       <div class="hero-card" aria-label="Import preview">
@@ -55,7 +57,7 @@
         <div class="dropzone" id="hero-dropzone" tabindex="0" role="button" aria-label="Drop a Mem ZIP or Evernote ENEX file here, or press Enter to choose a file">
           <p class="dropzone-big">Drop your export here</p>
           <p>Mem <code>.zip</code> · Evernote <code>.enex</code> · Markdown <code>.md</code></p>
-          <p class="dropzone-note">Parsed on your device. Guest mode uploads nothing; sign in only if you want sync.</p>
+          <p class="dropzone-note">Looks like the same place you remember. Parsed on your device — guest mode uploads nothing; sign in only if you want sync.</p>
         </div>
         <dl class="migration-stats">
           <div><dt>Notes</dt><dd>All of them</dd></div>
@@ -67,7 +69,7 @@
     </section>
 
     <section class="trust-strip" aria-label="What v1 does and does not do">
-      <p><strong>Honest status:</strong> import, search, edit, export, accounts, and sync work today — free. Hosted AI and checkout are opening soon (AI is bring-your-own-key until then) — we would rather tell you that plainly than fake it.</p>
+      <p><strong>Honest status:</strong> import, search, edit, export, accounts, and sync work today, with a 14-day free trial. Hosted AI and checkout are opening soon (AI is bring-your-own-key until then) — we would rather tell you that plainly than fake it.</p>
     </section>
 
 
@@ -81,7 +83,7 @@
     <section class="section" id="from-evernote" aria-labelledby="from-evernote-title">
       <p class="eyebrow">Leaving Evernote?</p>
       <h2 id="from-evernote-title">50 notes is not a free plan. It's a countdown.</h2>
-      <p class="section-body">Evernote's free plan now holds 50 notes on one device. Starter is $99 a year and stops at 1,000 notes. If your archive is bigger than that, the uncapped plan is $249.99 a year. Uncounted doesn't play that game: one flat founding price — <strong>$6 a month</strong> — whether you have 60 notes or 60,000. Export your notebooks as ENEX files, drop them in, and your tags and dates come with you.</p>
+      <p class="section-body">Evernote's free plan now holds 50 notes on one device. Starter is $99 a year and stops at 1,000 notes. If your archive is bigger than that, the uncapped plan is $249.99 a year. Uncounted doesn't play that game: Personal is <strong>$7.99 a month</strong> — the price Evernote charged before the squeeze — whether you have 60 notes or 60,000. Export your notebooks as ENEX files, drop them in, and your tags and dates come with you.</p>
       <p class="section-body"><strong>Small print:</strong> ENEX export only works in the Evernote desktop app for Mac or Windows. One file per notebook; import them all at once. Decrypt encrypted notes first — they export locked otherwise.</p>
     </section>
 
@@ -127,7 +129,7 @@
             <tr><td>Accounts + sync across devices</td><td>✅ Free account, offline queue</td><td></td></tr>
             <tr><td>Web clipper</td><td>—</td><td>✅</td></tr>
             <tr><td>OCR (search text inside images/scans)</td><td>—</td><td>✅</td></tr>
-            <tr><td>Payments / founding plan billing</td><td>Free today; checkout opening soon</td><td>$6/mo, $36 migration first year</td></tr>
+            <tr><td>Payments / plan billing</td><td>14-day free trial; checkout opening soon</td><td>Personal $7.99/mo · Pro $9.99/mo · migration first year half price</td></tr>
           </tbody>
         </table>
       </div>
@@ -144,7 +146,7 @@
 
       <div class="auth-panel" id="auth-panel" hidden>
         <h3 id="auth-title">Sign in to sync your notes</h3>
-        <p id="auth-copy">Guest mode keeps notes in this browser only. Create a free account and your library syncs to your account — import, search, and export work the same.</p>
+        <p id="auth-copy">Guest mode keeps notes in this browser only. Create an account for a 14-day free trial with full access and sync — no card required.</p>
         <form id="auth-form" class="auth-form">
           <label class="field"><span>Email</span>
             <input id="auth-email" type="email" autocomplete="email" required></label>
@@ -158,6 +160,20 @@
         </form>
         <p class="status" id="auth-status" role="status" aria-live="polite"></p>
       </div>
+
+      <div class="trial-banner" id="trial-banner" hidden></div>
+
+      <section class="admin-panel" id="admin-panel" hidden aria-labelledby="admin-title">
+        <div class="admin-head">
+          <h3 id="admin-title">Super admin</h3>
+          <label class="field admin-search"><span>Search users</span>
+            <input id="admin-search" type="search" placeholder="Email or name…" autocomplete="off"></label>
+          <button class="button button-ghost button-small" type="button" id="admin-refresh">Refresh</button>
+        </div>
+        <p class="admin-note">User management: plans, trials, admin access, and library counts. Note content stays private — admins never see other users' notes.</p>
+        <p class="status" id="admin-status" role="status" aria-live="polite"></p>
+        <div id="admin-users"></div>
+      </section>
 
       <form class="capture-bar" id="capture-form">
         <label class="visually-hidden" for="capture-input">Quick capture</label>
@@ -199,8 +215,8 @@
       </div>
 
       <div class="app-actions">
-        <button class="button button-primary" id="new-note-button" type="button">+ New note</button>
-        <label class="button button-ghost" for="app-file-input">Import ZIP / ENEX</label>
+        <label class="button button-primary button-import" for="app-file-input">Import from Mem / Evernote</label>
+        <button class="button button-ghost" id="new-note-button" type="button">+ New note</button>
         <input id="app-file-input" class="visually-hidden" type="file" accept=".zip,.enex,.md,.markdown" multiple>
         <button class="button button-ghost" id="export-button" type="button">Export Markdown ZIP</button>
         <button class="button button-ghost" id="sample-button" type="button">Load sample notes</button>
@@ -259,26 +275,27 @@
 
     <section class="section" id="pricing" aria-labelledby="pricing-title">
       <p class="eyebrow">Pricing without a counter</p>
-      <h2 id="pricing-title">One flat price. Every note welcome.</h2>
+      <h2 id="pricing-title">The price you were happy with. Every note welcome.</h2>
       <div class="pricing-grid">
         <article class="price-card price-card-featured">
-          <h3>Founding</h3>
-          <p class="price">$6<span>/month</span></p>
-          <p>For everyone who moves in during the founding window. Unlimited notes, unlimited collections, import and export included — because those are table stakes, not upsells.</p>
-          <button class="button button-primary" type="button" data-upgrade="founding">Upgrade — founding $6/mo</button>
-          <p class="price-note">Honest status: Uncounted is free right now — import, search, and sync your whole library today, no card required. Checkout is opening soon; until billing starts you pay nothing, and your notes are yours either way.</p>
+          <h3>Personal</h3>
+          <p class="price">$7.99<span>/month</span></p>
+          <p>$69.99/year. The price Evernote charged before the squeeze. Unlimited notes, notebooks, collections, and tags; sync on every device; import and export included — because those are table stakes, not upsells.</p>
+          <button class="button button-primary" type="button" data-upgrade="personal">Upgrade — Personal $7.99/mo</button>
+          <p class="price-note">Start with a 14-day free trial, no card. Checkout is opening soon; until billing starts you pay nothing, and your notes are yours either way.</p>
         </article>
         <article class="price-card">
-          <h3>Migration first year</h3>
-          <p class="price">$36<span>first year</span></p>
-          <p>Coming from Mem or Evernote? Your first year is half price when checkout opens. Bring your export, keep your history, skip the $250 renewal surprise.</p>
-          <button class="button button-ghost" type="button" data-upgrade="migration">Upgrade — migration $36 first year</button>
-          <p class="price-note">No payment link yet — we will not invent one. Start importing free — accounts and sync are live and free today; pay only when checkout opens. For reference, as of late 2026: Evernote Free holds 50 notes, Starter is $99/year capped at 1,000 notes, Advanced is $249.99/year, and Mem closes January 15, 2027.</p>
+          <h3>Pro</h3>
+          <p class="price">$9.99<span>/month</span></p>
+          <p>$99.99/year. The old Evernote Professional price. Everything in Personal, plus hosted AI ask when it goes live, larger attachment storage, and the web clipper and OCR as they ship.</p>
+          <button class="button button-ghost" type="button" data-upgrade="pro">Upgrade — Pro $9.99/mo</button>
+          <p class="price-note">Coming from Mem or Evernote? Your first year is half price — $34.99 Personal or $49.99 Pro — when checkout opens, locked while you stay subscribed. No payment link yet — we will not invent one.</p>
         </article>
         <article class="price-card">
           <h3>The promise</h3>
           <ul class="promise-list">
-            <li>We never count your notes.</li>
+            <li>Paid plans never count your notes.</li>
+            <li>14-day free trial, no card. After it, your library stays readable and exportable — never hostage.</li>
             <li>Export to plain Markdown anytime, free.</li>
             <li>Price changes apply to new members first, founders keep theirs.</li>
             <li>If we ever shut down, export stays on until the last day.</li>
@@ -292,8 +309,8 @@
       <h2 id="faq-title">FAQ</h2>
       <div class="faq-list">
         <details>
-          <summary>Where do my notes live in v1?</summary>
-          <p>Guest mode: in your browser's IndexedDB, on this device only — clearing site data deletes them, so export backups. Signed in: synced to your account (Supabase, row-level security — only you can read your rows), with a local cache for offline use.</p>
+          <summary>Where do my notes live?</summary>
+          <p>Guest mode: in your browser, on this device only — clearing site data deletes them, so export backups. Signed in: synced to your private account in our database, where access rules mean only you can read your notes, with a local cache for offline use.</p>
         </details>
         <details>
           <summary>What exactly is preserved on import?</summary>
@@ -308,8 +325,8 @@
           <p>Yes, in one click: Export Markdown ZIP gives you every note as a plain <code>.md</code> file with frontmatter, plus attachments. That ZIP re-imports here, and opens anywhere Markdown does.</p>
         </details>
         <details>
-          <summary>Why is the GitHub repo public? Is my data in it?</summary>
-          <p>GitHub Pages hosting is free for public repositories, so the app's code is public — anyone can read exactly what the app does with your notes. Guest notes stay in your own browser and are never uploaded. Signed-in notes sync to your private account (row-level security — only you can read them) and are never committed to the repo. Public code, private notes.</p>
+          <summary>Is my data private?</summary>
+          <p>Yes. Guest notes stay in your own browser and are never uploaded. Signed-in notes sync to your private account, protected by per-user access rules — only you can read them, and our admin tools show account counts, never note content. Export a plain Markdown ZIP anytime and verify everything yourself.</p>
         </details>
         <details>
           <summary>I'm from Mem — what about my chat history and AI organization?</summary>
@@ -324,7 +341,11 @@
           <p>Import is client-side, so very large libraries depend on your browser's storage limits. Import in batches if needed, and keep your original export files as the master backup. No note-count cap on our side — the only limit is your device.</p>
         </details>
         <details>
-          <summary>Why “Uncounted”?</summary>
+          <summary>How does the 14-day free trial work?</summary>
+          <p>Create an account — no card — and you get 14 days of full access: import your whole Mem or Evernote library and see your whole life already there, in a place that looks like the same place you remember. Search it, sync it. After the trial, pick Personal ($7.99/mo) or Pro ($9.99/mo) to keep writing. If you don't, your library stays readable, searchable, and exportable. Nothing is deleted and nothing is held hostage.</p>
+        </details>
+        <details>
+          <summary>Why “<span data-brand-text>Uncounted</span>”?</summary>
           <p>Because the thing that pushed people out was counting: 50-note free tiers, 1,000-note caps, renewals that punish you for keeping your own thinking. Here, the counter does not exist.</p>
         </details>
       </div>
@@ -335,13 +356,14 @@
     <a href="#app">Library</a>
     <a href="#app" id="mobile-capture-link">Capture</a>
     <a href="#app" id="mobile-search-link">Search</a>
+    <a href="#app" id="mobile-import-link">Import</a>
     <a href="#pricing">Pricing</a>
   </nav>
 
   <footer class="site-footer">
-    <p><strong>Uncounted</strong> — we never count your notes.</p>
+    <p><strong data-brand-text>Uncounted</strong> — we never count your notes.</p>
     <p class="footer-note">Uncounted is an independent product. It is not affiliated with, endorsed by, or sponsored by Mem or Evernote. Mem and Evernote are trademarks of their respective owners, referenced here only to describe import compatibility.</p>
-    <p class="footer-note">v1 stores your notes only in your browser. No account, no tracking of note content.</p>
+    <p class="footer-note">Guest notes stay in your browser. Signed-in notes sync to your private account. We never track or read your note content.</p>
   </footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous" referrerpolicy="no-referrer"></script>

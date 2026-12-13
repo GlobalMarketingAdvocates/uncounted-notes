@@ -370,3 +370,41 @@ label.button { cursor: pointer; }
 
 .site-header nav a, .site-header .button { white-space: nowrap; }
 @media (max-width: 1240px) { .auth-state { display: none; } .site-header nav { gap: 0.9rem; } }
+
+/* ---------- round 2: import prominence, trial, admin ---------- */
+.button-import { font-size: 1.05rem; padding: 0.85rem 1.6rem; box-shadow: 0 6px 18px rgba(10, 138, 58, 0.28); }
+.header-import { white-space: nowrap; }
+.app-actions .button-import { order: -1; }
+body.is-dragging-file::after {
+  content: "Drop to import from Mem / Evernote";
+  position: fixed; inset: 1rem; z-index: 60; display: grid; place-items: center;
+  border: 3px dashed var(--green); border-radius: 1.25rem;
+  background: rgba(240, 253, 244, 0.92); color: var(--green-dark);
+  font-size: clamp(1.4rem, 4vw, 2.4rem); font-weight: 700; pointer-events: none;
+}
+.trial-banner {
+  border: 1px solid var(--green); background: var(--green-tint);
+  border-radius: 0.9rem; padding: 0.85rem 1.1rem; margin-bottom: 1rem;
+  color: var(--ink);
+}
+.trial-banner.is-expired { border-color: #b45309; background: #fffbeb; }
+.admin-panel {
+  border: 2px solid var(--ink); border-radius: 1rem;
+  padding: 1.1rem 1.25rem; margin-bottom: 1.25rem; background: var(--surface);
+}
+.admin-head { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; }
+.admin-head h3 { margin: 0; margin-right: auto; }
+.admin-search { min-width: 220px; }
+.admin-note { color: var(--ink-soft); }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.admin-table th, .admin-table td {
+  text-align: left; padding: 0.55rem 0.6rem;
+  border-bottom: 1px solid var(--line); vertical-align: top;
+}
+.admin-sub { color: var(--ink-soft); font-size: 0.82rem; }
+.admin-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.admin-empty { color: var(--ink-soft); }
+
+.hero-line { font-size: 1.12rem; font-weight: 600; color: var(--green-dark); max-width: 34rem; }
+
+[hidden] { display: none !important; }

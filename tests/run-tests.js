@@ -175,4 +175,61 @@ test("re-export dedupe: same content, new entry date, same key + source_id", () 
   assert.ok(a.sourceId.startsWith("mem:"));
 });
 
+
+test("trial: guest / missing profile can always write (never lock out)", () => {
+  assert.strictEqual(U.trialState(null).status, "guest");
+  assert.strictEqual(U.canWrite(null), true);
+  // Signed in, pre-migration profile without trial stamp: writable.
+  assert.strictEqual(U.canWrite({ plan: "free" }), true);
+});
+
+test("trial: active trial counts days remaining, can write", () => {
+  const now = "2026-12-13T12:00:00.000Z";
+  const t = U.trialState(
+    { plan: "trial", plan_status: "trialing", trial_ends_at: "2026-12-27T12:00:00.000Z" }, now);
+  assert.strictEqual(t.status, "trial");
+  assert.strictEqual(t.daysRemaining, 14);
+  assert.strictEqual(t.canWrite, true);
+  const lastDay = U.trialState(
+    { plan: "trial", trial_ends_at: "2026-12-13T18:00:00.000Z" }, now);
+  assert.strictEqual(lastDay.daysRemaining, 1);
+  assert.strictEqual(lastDay.canWrite, true);
+});
+
+test("trial: expired trial is read-only", () => {
+  const t = U.trialState(
+    { plan: "trial", plan_status: "trialing", trial_ends_at: "2026-12-12T12:00:00.000Z" },
+    "2026-12-13T12:00:00.000Z");
+  assert.strictEqual(t.status, "expired");
+  assert.strictEqual(t.canWrite, false);
+  assert.strictEqual(t.daysRemaining, 0);
+});
+
+test("trial: paid plans write past trial end; canceled falls back to trial", () => {
+  const past = "2026-01-01T00:00:00.000Z", now = "2026-12-13T00:00:00.000Z";
+  for (const plan of ["personal", "pro", "founding", "migration"]) {
+    assert.strictEqual(U.trialState(
+      { plan, plan_status: "active", trial_ends_at: past }, now).status, "paid", plan);
+    assert.strictEqual(U.canWrite(
+      { plan, plan_status: "active", trial_ends_at: past }, now), true, plan);
+  }
+  const canceled = U.trialState(
+    { plan: "personal", plan_status: "canceled", trial_ends_at: past }, now);
+  assert.strictEqual(canceled.status, "expired");
+  assert.strictEqual(canceled.canWrite, false);
+});
+
+test("admin gating: only is_admin === true counts; admin always writes", () => {
+  assert.strictEqual(U.isAdminProfile({ is_admin: true }), true);
+  assert.strictEqual(U.isAdminProfile({ is_admin: false }), false);
+  assert.strictEqual(U.isAdminProfile({ is_admin: "true" }), false);
+  assert.strictEqual(U.isAdminProfile({}), false);
+  assert.strictEqual(U.isAdminProfile(null), false);
+  const t = U.trialState(
+    { is_admin: true, plan: "free", trial_ends_at: "2020-01-01T00:00:00.000Z" },
+    "2026-12-13T00:00:00.000Z");
+  assert.strictEqual(t.status, "admin");
+  assert.strictEqual(t.canWrite, true);
+});
+
 console.log("\n" + passed + " tests passed" + (process.exitCode ? " (with failures)" : ""));

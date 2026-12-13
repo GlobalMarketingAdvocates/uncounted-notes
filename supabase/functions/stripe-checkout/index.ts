@@ -1,6 +1,9 @@
 // Uncounted — stripe-checkout edge function (skeleton, ready to configure).
 //
-// POST { plan: "founding" | "migration" } -> { url: string }
+// POST { plan: "personal" | "pro" } -> { url: string }
+// NOTE round 2: UI plan names are personal/pro ($7.99/$9.99). This
+// skeleton still has one price env var; wire two prices + migration
+// coupon before configuring secrets / live charging (James approves).
 // Auth: Supabase user JWT in Authorization header (verified via getUser).
 // Redirects the browser to Stripe-hosted Checkout; no card data touches us.
 //
@@ -14,7 +17,7 @@
 //   STRIPE_SECRET_KEY            required
 //   STRIPE_PRICE_FOUNDING_MONTHLY required (price_... id)
 //   STRIPE_COUPON_MIGRATION      required only for the migration plan
-//   APP_URL                      required, e.g. https://<user>.github.io/uncounted-notes
+//   APP_URL                      required, the public site origin (custom domain)
 // Unconfigured -> clean 503 so the UI can say "checkout opening soon".
 //
 // JAMES / STRIPE DASHBOARD SETUP:

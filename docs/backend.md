@@ -43,7 +43,7 @@ sb.auth.onAuthStateChange((_event, session) => { /* swap store */ });
 
 | Table | Columns |
 |---|---|
-| `profiles` | `id` uuid PK → auth.users, `email`, `display_name`, `plan` (`free`\|`founding`\|`migration`), `stripe_customer_id`, `stripe_subscription_id`, `created_at`, `updated_at` |
+| `profiles` | `id` uuid PK → auth.users, `email`, `display_name`, `plan` (`free`\|`trial`\|`personal`\|`pro`\|`founding`\|`migration`), `plan_status`, `trial_ends_at`, `is_admin`, `stripe_customer_id`, `stripe_subscription_id`, `created_at`, `updated_at` |
 | `collections` | `id`, `user_id`, `name`, `kind` (`notebook`\|`collection`), `parent_id` (stacks/nesting, nullable), `created_at`, `updated_at` |
 | `notes` | `id`, `user_id`, `title`, `body_md`, `collection_id` (primary home, nullable), `tags` text[], `source` (`mem`\|`evernote`\|`manual`), `source_id` (nullable), `pinned`, `archived`, `created_at`, `updated_at`, `deleted_at` (soft delete), `fts` tsvector (generated, read-only) |
 | `note_collections` | `note_id`, `collection_id`, `user_id`, `created_at` — extra memberships beyond `notes.collection_id` |
@@ -51,9 +51,22 @@ sb.auth.onAuthStateChange((_event, session) => { /* swap store */ });
 
 - Every row carries `user_id` = `auth.uid()`; RLS restricts all CRUD to own
   rows. Client must set `user_id` on insert (no server default).
-- `profiles.plan` is **not client-writable** (column grant + policy). Only
-  the Stripe webhook (service role) changes it. Client may update only
-  `display_name`.
+- `profiles.plan` / `plan_status` / `trial_ends_at` / `is_admin` are
+  **not writable by regular users**: column grants allow the columns
+  (for the admin UI), but the `profiles_guard_privileged` trigger
+  rejects changes from any non-admin actor. Only admins, the Stripe
+  webhook (service role), or the SQL editor can change them. Regular
+  users may update only `display_name` in practice.
+- **Trial**: signup trigger sets `plan='trial'`,
+  `plan_status='trialing'`, `trial_ends_at = now() + 14 days`. Client
+  enforces read-only (read/search/export still work) after expiry
+  without a paid plan; admins and paid plans always write. RLS-level
+  write enforcement is the documented follow-up before live charging.
+- **Super admin**: `profiles.is_admin`. Admins can SELECT all profiles
+  and call `admin_user_stats()` (per-user note/collection counts only,
+  never note content), and update plan/trial/is_admin from the in-app
+  Admin panel (visible only to admins). Notes RLS is unchanged — even
+  admins cannot read other users' notes through the API.
 - Attachments: bytes in private storage bucket `attachments` at path
   `<user_id>/<attachment_id>/<filename>`; `storage_path` stores that path.
   Upload via `sb.storage.from('attachments').upload(path, blob)`, download
@@ -106,8 +119,9 @@ when hosted AI is unconfigured.
 ### 2. Apply the migration
 
 - Fast path: Dashboard → SQL Editor → paste all of
-  `supabase/migrations/0001_init.sql` → Run. One paste, includes tables,
-  RLS, triggers, and the storage bucket + policies.
+  `supabase/migrations/0001_init.sql` → Run, then
+  `supabase/migrations/0002_admin_trial.sql` → Run. Includes tables,
+  RLS, triggers, storage bucket + policies, trial + super admin.
 - CLI path (repeatable): `supabase link --project-ref <ref>` then
   `supabase db push`.
 - Verify: Table Editor shows `profiles, collections, notes,
@@ -150,10 +164,29 @@ year, webhook endpoint + events) is documented in the function files.
 **Flag OpenAI/Stripe costs to James before setting those secrets** — AI
 usage is per-token spend; Stripe takes its standard cut per transaction.
 
-### 6. Smoke test (the James test)
+### 6. Grant James super admin (after he signs up)
 
-1. Open Pages URL → sign up with email/password → lands in app, profile row
-   exists (Table Editor → `profiles`).
+1. James signs up in the app with his email (14-day trial starts).
+2. Director: Supabase Dashboard → SQL Editor → run (replace the email):
+
+   ```sql
+   update public.profiles set is_admin = true
+    where email = '<james-signup-email>';
+   ```
+
+   No password is involved and none goes in chat or code. The SQL
+   editor runs as a privileged role, so the guard trigger allows it.
+3. James reloads / signs in again → **Admin** button appears in the
+   header → user table with plan/trial/counts and management actions.
+4. Verify a non-admin cannot self-promote: as a normal user,
+   `update profiles set is_admin = true` via the API must error with
+   "plan, trial, and admin fields are not client-writable".
+
+### 7. Smoke test (the James test)
+
+1. Open the site → sign up with email/password → lands in app, profile
+   row exists with `plan='trial'` and `trial_ends_at` 14 days out;
+   trial banner shows days remaining.
 2. Import Mem ZIP fixture + ENEX fixture → notes/collections/tags/dates
    present; rows in `notes`/`collections`; attachments in bucket.
 3. Reload / second browser → sign in → same notes (sync works).

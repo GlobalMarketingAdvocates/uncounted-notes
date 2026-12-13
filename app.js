@@ -417,6 +417,47 @@
     return note.title.toLowerCase() + "|" + contentHash(note.title + "\n" + note.body);
   }
 
+  /* ---------- trial / plan / admin (pure) ---------- */
+  var PAID_PLANS = ["personal", "pro", "founding", "migration"];
+  function isAdminProfile(profile) {
+    return !!(profile && profile.is_admin === true);
+  }
+  function trialState(profile, now) {
+    var at = now ? new Date(now).getTime() : Date.now();
+    if (!profile) {
+      // Guest/local mode, or profile not loaded yet (incl. pre-migration
+      // backend): never lock the user out on missing data.
+      return { status: "guest", canWrite: true, daysRemaining: null, trialEndsAt: null };
+    }
+    if (isAdminProfile(profile)) {
+      return { status: "admin", canWrite: true, daysRemaining: null,
+               trialEndsAt: profile.trial_ends_at || null };
+    }
+    var plan = String(profile.plan || "free").toLowerCase();
+    var planStatus = String(profile.plan_status || "").toLowerCase();
+    if (PAID_PLANS.indexOf(plan) >= 0 &&
+        planStatus !== "canceled" && planStatus !== "expired") {
+      return { status: "paid", canWrite: true, daysRemaining: null,
+               trialEndsAt: profile.trial_ends_at || null };
+    }
+    if (!profile.trial_ends_at) {
+      // Signed in but no trial stamp (backend migration not applied yet).
+      return { status: "trial", canWrite: true, daysRemaining: null, trialEndsAt: null };
+    }
+    var ends = new Date(profile.trial_ends_at).getTime();
+    if (isNaN(ends)) {
+      return { status: "trial", canWrite: true, daysRemaining: null, trialEndsAt: null };
+    }
+    if (ends > at) {
+      return { status: "trial", canWrite: true,
+               daysRemaining: Math.max(1, Math.ceil((ends - at) / 86400000)),
+               trialEndsAt: profile.trial_ends_at };
+    }
+    return { status: "expired", canWrite: false, daysRemaining: 0,
+             trialEndsAt: profile.trial_ends_at };
+  }
+  function canWrite(profile, now) { return trialState(profile, now).canWrite; }
+
   var Pure = {
     escapeHtml: escapeHtml, decodeEntities: decodeEntities, slugify: slugify,
     renderMarkdown: renderMarkdown, parseFrontmatter: parseFrontmatter,
@@ -426,7 +467,8 @@
     serializeNoteMarkdown: serializeNoteMarkdown,
     parseEvernoteDate: parseEvernoteDate, enNoteToMarkdown: enNoteToMarkdown,
     parseEnex: parseEnex, searchNotes: searchNotes, planExport: planExport,
-    dedupeKey: dedupeKey, contentHash: contentHash
+    dedupeKey: dedupeKey, contentHash: contentHash,
+    trialState: trialState, canWrite: canWrite, isAdminProfile: isAdminProfile
   };
   if (typeof module !== "undefined" && module.exports) module.exports = Pure;
   if (typeof document === "undefined") return;
@@ -511,7 +553,7 @@
    * and retry on reconnect/sign-in. Last-write-wins on client updated_at.
    * Soft-delete tombstones propagate like any other edit. */
   var localStore = new IndexedDBNoteStore("uncounted");
-  var backend = { client: null, user: null, configured: false, collectionIds: {} };
+  var backend = { client: null, user: null, profile: null, configured: false, collectionIds: {} };
   (function initBackend() {
     var cfg = window.UNCOUNTED_CONFIG || {};
     if (cfg.supabaseUrl && cfg.supabaseAnonKey &&
@@ -791,6 +833,37 @@
   };
 
 
+  /* Trial gate: signed-in + expired trial + no paid plan = read-only.
+   * Export/search/read always work. Guests and admins always write.
+   * (Client enforcement; RLS-level write gate is the pre-charging
+   * follow-up noted in migration 0002.) */
+  function writeBlocked() {
+    return !!(backend.user && backend.profile && !canWrite(backend.profile));
+  }
+  function guardWrite(action) {
+    if (!writeBlocked()) return true;
+    setStatus("Your 14-day trial has ended, so your library is read-only. " +
+      "You can still read, search, and export everything. Upgrade to " +
+      (action || "keep writing") + " — checkout is opening soon.", true);
+    var pricing = document.getElementById("pricing");
+    if (pricing) pricing.scrollIntoView({ behavior: "smooth" });
+    return false;
+  }
+  function fetchProfile() {
+    if (!backend.client || !backend.user) {
+      backend.profile = null;
+      return Promise.resolve(null);
+    }
+    return backend.client.from("profiles").select("*")
+      .eq("id", backend.user.id).single()
+      .then(function (res) {
+        // Pre-migration backend or transient error: profile stays null,
+        // trialState() treats that as writable — never hard-fail.
+        backend.profile = (!res.error && res.data) ? res.data : null;
+        return backend.profile;
+      }).catch(function () { backend.profile = null; return null; });
+  }
+
   /* ================= UI ================= */
   var state = {
     notes: [], attachments: [], selectedId: null, editingId: null,
@@ -1007,6 +1080,7 @@
         updatedAt: now,
         source: note ? note.source : "manual"
       }));
+      if (!guardWrite("save changes")) return;
       store.putNote(saved).then(function () {
         state.editingId = null; state.selectedId = saved.id;
         setStatus("Saved “" + saved.title + "”.");
@@ -1021,6 +1095,7 @@
   }
 
   function updateNote(note, changes, message) {
+    if (!guardWrite("make changes")) return Promise.resolve();
     var updated = normalizeNote(Object.assign({}, note, changes,
       { updatedAt: new Date().toISOString() }));
     return store.putNote(updated).then(function () {
@@ -1174,6 +1249,7 @@
   }
 
   function importFiles(fileList) {
+    if (!guardWrite("import more notes")) return;
     var files = Array.prototype.slice.call(fileList || []);
     if (!files.length) return;
     setStatus("Importing " + files.length + " file" + (files.length === 1 ? "" : "s") + "…");
@@ -1224,6 +1300,7 @@
 
   /* ---------- sample notes ---------- */
   function loadSamples() {
+    if (!guardWrite("add notes")) return;
     var now = Date.now();
     var samples = [
       { title: "Welcome to Uncounted", collections: ["Getting started"], tags: ["welcome"],
@@ -1344,7 +1421,19 @@
   }
 
   /* ---------- wiring ---------- */
+  function applyBrand() {
+    var name = (window.UNCOUNTED_CONFIG || {}).appName || "Uncounted";
+    document.title = document.title.replace(/Uncounted/g, name);
+    document.querySelectorAll("[data-brand-text]").forEach(function (el) {
+      el.textContent = name;
+    });
+    var mark = document.querySelector(".brand-mark");
+    if (mark && name) mark.textContent = name.charAt(0).toUpperCase();
+    var brand = document.querySelector(".brand");
+    if (brand) brand.setAttribute("aria-label", name + " home");
+  }
   function init() {
+    applyBrand();
     ["search-input", "collection-filter", "tag-filter", "sort-select"].forEach(function (id) {
       els[id].addEventListener("input", render);
       els[id].addEventListener("change", render);
@@ -1365,6 +1454,7 @@
     });
     els["capture-form"].addEventListener("submit", function (event) {
       event.preventDefault();
+      if (!guardWrite("capture new notes")) return;
       var text = els["capture-input"].value.trim();
       if (!text) return;
       var now = new Date().toISOString();
@@ -1379,6 +1469,7 @@
       }).catch(reportError);
     });
     $("new-note-button").addEventListener("click", function () {
+      if (!guardWrite("write new notes")) return;
       state.editingId = ""; state.selectedId = null; renderDetail();
       document.getElementById("app").scrollIntoView({ behavior: "smooth" });
     });
@@ -1399,6 +1490,8 @@
       dropzone.addEventListener(name, function (e) { e.preventDefault(); dropzone.classList.remove("is-dragging"); });
     });
     dropzone.addEventListener("drop", function (e) {
+      e.stopPropagation();
+      document.body.classList.remove("is-dragging-file");
       importFiles(e.dataTransfer.files);
       document.getElementById("app").scrollIntoView({ behavior: "smooth" });
     });
@@ -1406,8 +1499,21 @@
     dropzone.addEventListener("keydown", function (e) {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("hero-file-input").click(); }
     });
-    document.addEventListener("dragover", function (e) { e.preventDefault(); });
-    document.addEventListener("drop", function (e) { e.preventDefault(); });
+    document.addEventListener("dragover", function (e) {
+      e.preventDefault();
+      document.body.classList.add("is-dragging-file");
+    });
+    document.addEventListener("dragleave", function (e) {
+      if (!e.relatedTarget) document.body.classList.remove("is-dragging-file");
+    });
+    document.addEventListener("drop", function (e) {
+      e.preventDefault();
+      document.body.classList.remove("is-dragging-file");
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        importFiles(e.dataTransfer.files);
+        document.getElementById("app").scrollIntoView({ behavior: "smooth" });
+      }
+    });
 
     els["note-list"].addEventListener("click", function (event) {
       var button = event.target.closest("[data-note-id]");
@@ -1443,7 +1549,10 @@
         return;
       }
       if (!note) return;
-      if (action === "edit") { state.editingId = note.id; renderDetail(); }
+      if (action === "edit") {
+        if (!guardWrite("edit notes")) return;
+        state.editingId = note.id; renderDetail();
+      }
       else if (action === "pin") updateNote(note, { pinned: !note.pinned }, note.pinned ? "Unpinned." : "Pinned to your stream.");
       else if (action === "archive") updateNote(note, { archived: !note.archived }, note.archived ? "Back in the stream." : "Archived. Still searchable from Archive.");
       else if (action === "delete") {
@@ -1452,6 +1561,7 @@
           "Moved to Trash. Restore it from the Trash tab anytime.");
       } else if (action === "restore") updateNote(note, { deletedAt: null }, "Restored.");
       else if (action === "purge") {
+        if (!guardWrite("delete notes")) return;
         if (!window.confirm("Delete “" + note.title + "” forever? This cannot be undone.")) return;
         var atts = state.attachments.filter(function (a) { return a.noteId === note.id; });
         var chain = Promise.resolve();
@@ -1497,6 +1607,10 @@
       if (e.key === "Enter") askNotes();
     });
     var mobileCapture = $("mobile-capture-link"), mobileSearch = $("mobile-search-link");
+    var mobileImport = $("mobile-import-link");
+    if (mobileImport) mobileImport.addEventListener("click", function () {
+      setTimeout(function () { $("app-file-input").click(); }, 350);
+    });
     if (mobileCapture) mobileCapture.addEventListener("click", function () {
       setTimeout(function () { els["capture-input"].focus(); }, 350);
     });
@@ -1504,6 +1618,165 @@
       setTimeout(function () { els["search-input"].focus(); }, 350);
     });
 
+
+    /* ---------- trial banner + super admin ---------- */
+    function renderTrialBanner() {
+      var banner = $("trial-banner");
+      if (!banner) return;
+      if (!backend.user || !backend.profile) { banner.hidden = true; return; }
+      var t = trialState(backend.profile);
+      if (t.status === "trial" && t.daysRemaining !== null) {
+        banner.hidden = false;
+        banner.className = "trial-banner";
+        banner.innerHTML = "<strong>Free trial:</strong> " + t.daysRemaining +
+          " day" + (t.daysRemaining === 1 ? "" : "s") +
+          " left of full access. Import everything, search it all — then " +
+          "Personal is $7.99/mo, the price Evernote used to charge. " +
+          '<a href="#pricing">See pricing</a>';
+      } else if (t.status === "expired") {
+        banner.hidden = false;
+        banner.className = "trial-banner is-expired";
+        banner.innerHTML = "<strong>Your 14-day trial has ended.</strong> " +
+          "Your library is read-only — reading, search, and export still " +
+          "work, and nothing is deleted. Upgrade to keep writing: " +
+          "Personal $7.99/mo or Pro $9.99/mo. Checkout is opening soon. " +
+          '<a href="#pricing">See pricing</a>';
+      } else {
+        banner.hidden = true;
+      }
+    }
+
+    var adminUsers = [];
+    function renderAdminVisibility() {
+      var show = !!(backend.user && isAdminProfile(backend.profile));
+      var toggle = $("admin-toggle"), panel = $("admin-panel");
+      if (toggle) toggle.hidden = !show;
+      if (panel && !show) panel.hidden = true;
+      return show;
+    }
+    function adminStatus(message, isError) {
+      var el = $("admin-status");
+      if (!el) return;
+      el.textContent = message || "";
+      el.classList.toggle("is-error", !!isError);
+    }
+    function renderAdminUsers() {
+      var wrap = $("admin-users");
+      if (!wrap) return;
+      var query = ($("admin-search").value || "").trim().toLowerCase();
+      var rows = adminUsers.filter(function (u) {
+        return !query || (u.email || "").toLowerCase().indexOf(query) >= 0 ||
+          (u.display_name || "").toLowerCase().indexOf(query) >= 0;
+      });
+      if (!rows.length) {
+        wrap.innerHTML = '<p class="admin-empty">No users match.</p>';
+        return;
+      }
+      var plans = ["free", "trial", "personal", "pro", "founding", "migration"];
+      wrap.innerHTML = '<div class="table-wrap"><table class="admin-table">' +
+        "<thead><tr><th>Email</th><th>Plan</th><th>Status</th><th>Trial ends</th>" +
+        "<th>Notes</th><th>Collections</th><th>Joined</th><th>Admin</th><th>Actions</th></tr></thead><tbody>" +
+        rows.map(function (u) {
+          var t = trialState(u);
+          return "<tr data-user-id=\"" + u.id + "\">" +
+            "<td>" + escapeHtml(u.email || "") +
+              (u.display_name ? '<br><span class="admin-sub">' + escapeHtml(u.display_name) + "</span>" : "") + "</td>" +
+            '<td><select data-admin-plan aria-label="Plan for ' + escapeHtml(u.email || "") + '">' +
+              plans.map(function (plan) {
+                return '<option value="' + plan + '"' +
+                  (u.plan === plan ? " selected" : "") + ">" + plan + "</option>";
+              }).join("") + "</select></td>" +
+            "<td>" + escapeHtml(u.plan_status || "") +
+              (t.status === "trial" && t.daysRemaining !== null
+                ? '<br><span class="admin-sub">' + t.daysRemaining + "d left</span>" : "") +
+              (t.status === "expired" ? '<br><span class="admin-sub">expired</span>' : "") + "</td>" +
+            "<td>" + (u.trial_ends_at ? formatDate(u.trial_ends_at) : "—") + "</td>" +
+            "<td>" + u.note_count + "</td><td>" + u.collection_count + "</td>" +
+            "<td>" + formatDate(u.created_at) + "</td>" +
+            "<td>" + (u.is_admin ? "★ admin" : "—") + "</td>" +
+            '<td class="admin-actions">' +
+              '<button type="button" class="button button-ghost button-small" data-admin-extend>+14d trial</button>' +
+              '<button type="button" class="button button-ghost button-small" data-admin-toggle>' +
+                (u.is_admin ? "Remove admin" : "Make admin") + "</button>" +
+            "</td></tr>";
+        }).join("") + "</tbody></table></div>";
+    }
+    function loadAdminUsers() {
+      if (!backend.client || !isAdminProfile(backend.profile)) return Promise.resolve();
+      adminStatus("Loading users…");
+      return backend.client.rpc("admin_user_stats").then(function (res) {
+        if (res.error) throw res.error;
+        adminUsers = res.data || [];
+        adminStatus(adminUsers.length + " user" + (adminUsers.length === 1 ? "" : "s") + ".");
+        renderAdminUsers();
+      }).catch(function (error) {
+        adminStatus("Couldn't load users: " + error.message, true);
+      });
+    }
+    function adminUpdateUser(userId, patch, message) {
+      return backend.client.from("profiles").update(patch).eq("id", userId)
+        .then(function (res) {
+          if (res.error) throw res.error;
+          adminStatus(message);
+          if (backend.user && userId === backend.user.id) {
+            return fetchProfile().then(function () {
+              renderTrialBanner(); renderAdminVisibility();
+            });
+          }
+        }).then(loadAdminUsers)
+        .catch(function (error) { adminStatus("Update failed: " + error.message, true); });
+    }
+    var adminToggle = $("admin-toggle");
+    if (adminToggle) adminToggle.addEventListener("click", function () {
+      var panel = $("admin-panel");
+      panel.hidden = !panel.hidden;
+      if (!panel.hidden) {
+        panel.scrollIntoView({ behavior: "smooth" });
+        loadAdminUsers();
+      }
+    });
+    var adminRefresh = $("admin-refresh");
+    if (adminRefresh) adminRefresh.addEventListener("click", loadAdminUsers);
+    var adminSearch = $("admin-search");
+    if (adminSearch) adminSearch.addEventListener("input", renderAdminUsers);
+    var adminWrap = $("admin-users");
+    if (adminWrap) {
+      adminWrap.addEventListener("change", function (event) {
+        var select = event.target.closest("[data-admin-plan]");
+        if (!select) return;
+        var row = event.target.closest("[data-user-id]");
+        var plan = select.value;
+        var patch = { plan: plan };
+        if (PAID_PLANS.indexOf(plan) >= 0) patch.plan_status = "active";
+        else if (plan === "trial") patch.plan_status = "trialing";
+        else patch.plan_status = "free";
+        adminUpdateUser(row.dataset.userId, patch, "Plan set to " + plan + ".");
+      });
+      adminWrap.addEventListener("click", function (event) {
+        var row = event.target.closest("[data-user-id]");
+        if (!row) return;
+        var user = adminUsers.filter(function (u) { return u.id === row.dataset.userId; })[0];
+        if (!user) return;
+        if (event.target.closest("[data-admin-extend]")) {
+          var base = user.trial_ends_at && new Date(user.trial_ends_at) > new Date()
+            ? new Date(user.trial_ends_at) : new Date();
+          var ends = new Date(base.getTime() + 14 * 86400000).toISOString();
+          adminUpdateUser(user.id,
+            { trial_ends_at: ends, plan_status: PAID_PLANS.indexOf(user.plan) >= 0 ? "active" : "trialing" },
+            "Trial extended to " + formatDate(ends) + " for " + user.email + ".");
+        } else if (event.target.closest("[data-admin-toggle]")) {
+          var makeAdmin = !user.is_admin;
+          if (backend.user && user.id === backend.user.id && !makeAdmin) {
+            adminStatus("You can't remove your own admin access here — ask another admin.", true);
+            return;
+          }
+          if (!window.confirm((makeAdmin ? "Make " : "Remove admin from ") +
+              user.email + "? Admins can see every user's email, plan, and note counts.")) return;
+          adminUpdateUser(user.id, { is_admin: makeAdmin },
+            user.email + (makeAdmin ? " is now an admin." : " is no longer an admin."));
+        }
+      });
+    }
 
     /* ---------- auth + sync wiring ---------- */
     function setAuthStatus(message, isError) {
@@ -1541,7 +1814,11 @@
     function afterSignIn(user, isNewSession) {
       backend.user = user;
       renderAuthState();
-      return pullAndMerge().then(function (result) {
+      return fetchProfile().then(function () {
+        renderTrialBanner();
+        renderAdminVisibility();
+        return pullAndMerge();
+      }).then(function (result) {
         return localStore.listNotes().then(function (localNotes) {
           var localOnly = localNotes.filter(function (n) {
             return !n.deletedAt && queueIds("notes").indexOf(n.id) < 0;
@@ -1613,7 +1890,10 @@
       if (!backend.client) return;
       backend.client.auth.signOut().then(function () {
         backend.user = null;
+        backend.profile = null;
         renderAuthState();
+        renderTrialBanner();
+        renderAdminVisibility();
         setAuthStatus("Signed out. Your notes stay in this browser; nothing was deleted.");
         return refresh();
       });
@@ -1622,14 +1902,15 @@
       button.addEventListener("click", function () {
         var plan = button.dataset.upgrade;
         if (!backend.configured) {
-          setStatus("Checkout opening soon — the founding price is $6/mo " +
-            "($36 migration first year) when billing starts. The app is free today.");
+          setStatus("Checkout opening soon — Personal will be $7.99/mo " +
+            "($69.99/yr), Pro $9.99/mo ($99.99/yr), migration first year " +
+            "half price. Your 14-day trial is free today.");
           document.getElementById("app").scrollIntoView({ behavior: "smooth" });
           return;
         }
         if (!backend.user) {
           $("auth-panel").hidden = false;
-          setAuthStatus("Create a free account first, then upgrade — so your plan attaches to your library.");
+          setAuthStatus("Create your free 14-day trial account first, then upgrade — so your plan attaches to your library.");
           document.getElementById("app").scrollIntoView({ behavior: "smooth" });
           return;
         }
@@ -1639,8 +1920,8 @@
             if (res.error || !res.data || !res.data.url) throw new Error("unconfigured");
             window.location.href = res.data.url;
           }).catch(function () {
-            setStatus("Checkout opening soon — you're signed in and your founding " +
-              "price will be honored when billing starts.");
+            setStatus("Checkout opening soon — you're signed in and your " +
+              "migration price will be honored when billing starts.");
           });
       });
     });
@@ -1667,7 +1948,10 @@
         if (session && session.user) return afterSignIn(session.user, false);
       }).catch(function () { /* backend paused: local mode */ });
       backend.client.auth.onAuthStateChange(function (event, session) {
-        if (event === "SIGNED_OUT") { backend.user = null; renderAuthState(); }
+        if (event === "SIGNED_OUT") {
+          backend.user = null; backend.profile = null;
+          renderAuthState(); renderTrialBanner(); renderAdminVisibility();
+        }
       });
     }
 

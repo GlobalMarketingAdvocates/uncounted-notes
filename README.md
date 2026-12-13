@@ -4,8 +4,10 @@
 
 A local-first notes home for people moving from Mem (shutting down: read-only
 Dec 18, 2026, closes Jan 15, 2027) or leaving Evernote (50-note free tier,
-1,000-note Starter cap, $249.99/yr Advanced). One flat founding price —
-$6/month, $36 migration first year — no note caps, export anytime.
+1,000-note Starter cap, $249.99/yr Advanced). 14-day free trial, then
+Personal $7.99/month ($69.99/yr) or Pro $9.99/month ($99.99/yr) — the
+prices Evernote charged before the squeeze; migration first year half
+price. Paid plans never count notes; export anytime.
 
 Uncounted is an independent product. It is not affiliated with, endorsed by,
 or sponsored by Mem or Evernote. Mem and Evernote are trademarks of their
@@ -57,6 +59,34 @@ Still opening soon (labeled in-app, never faked): hosted AI (BYO-key until
 revenue covers it), Stripe checkout (wired to the `stripe-checkout` edge
 function; 503 = "checkout opening soon"), web clipper, OCR.
 
+## Trial + super admin (round 2)
+
+- Signup starts a **14-day free trial** (full access, no card). Banner
+  shows days remaining; after expiry without a paid plan the library is
+  read-only — read/search/export always work, nothing is deleted.
+  Client-enforced today; RLS write gate is the pre-charging follow-up
+  (see migration `0002_admin_trial.sql`).
+- **Super admin**: `profiles.is_admin` gates an in-app Admin panel
+  (user table: email, plan, trial, note/collection counts; extend
+  trial, set plan, toggle admin). Admins never see note content.
+  Granting James admin = one SQL update by his signup email; full
+  steps in `docs/backend.md`. No email/password hardcoded anywhere.
+- Product UI carries **no hosting-provider branding** and only relative
+  paths, so a custom domain swap needs no code changes.
+
+## Rename note (name is OPEN — James, Dec 13)
+
+"Uncounted" is not final (Uncluttered suggested). Runtime brand (page
+title, logo text/mark, footer, FAQ heading) comes from one constant:
+`appName` in `config.js`. A full rename also touches: static landing
+copy in `index.html` (12 lines mention the name, incl. meta/title),
+sample-note text + export filename in `app.js`, storage keys
+(IndexedDB name, localStorage prefixes — renaming those orphans guest
+data, so keep or migrate), repo/domain/Supabase project names
+(director/James call). Approved line in hero/trial copy: "See your
+whole life already there — it just feels like your app again, before
+you pay the price you remember."
+
 ## James test checklist
 
 1. Open the site → **Sign in** → Create account (email + password).
@@ -67,7 +97,8 @@ function; 503 = "checkout opening soon"), web clipper, OCR.
 6. Export Markdown ZIP; re-import it — duplicates should be skipped.
 7. Sign out, sign back in (or open a second browser) — library syncs back.
 8. Ask your notes: BYO-key path today; hosted AI says "opening soon".
-9. Upgrade buttons: "checkout opening soon" until Stripe keys are set.
+9. Trial banner shows days left; Admin button appears only for admins.
+10. Upgrade buttons: "checkout opening soon" until Stripe keys are set.
 
 ## Free-tier audit (completely free until revenue)
 
@@ -81,13 +112,13 @@ function; 503 = "checkout opening soon"), web clipper, OCR.
 | Payments | Stripe integration free; fees only per transaction | $0 fixed cost | Needs James's Stripe setup (below) before checkout goes live |
 | ZIP/search/import/export | Client-side JS (JSZip CDN w/ SRI) | User's device/browser quota | Very large libraries: import in batches |
 
-Stripe setup for James (one-time, $0 fixed): create product "Uncounted
-Founding" with a $6/month recurring price; create a 50%-off repeating
-12-month coupon (migration $36 first year); set edge-function secrets
-`STRIPE_SECRET_KEY`, `STRIPE_PRICE_FOUNDING_MONTHLY`,
-`STRIPE_COUPON_MIGRATION`, `APP_URL`; point a webhook at the
-`stripe-webhook` function. Until then upgrade buttons honestly say
-"checkout opening soon".
+Stripe setup for James (one-time, $0 fixed, after he approves pricing):
+products/prices for Personal $7.99/mo ($69.99/yr) and Pro $9.99/mo
+($99.99/yr); 50%-off repeating 12-month migration coupon; edge-function
+secrets; webhook at the `stripe-webhook` function. The checkout
+function skeleton still has a single price env var — wire both prices
+before configuring. Until then upgrade buttons honestly say
+"checkout opening soon" and the 14-day trial is free.
 
 ## Architecture
 
@@ -132,7 +163,7 @@ UI  ->  NoteStore facade  ->  IndexedDB cache (always)
 ## Develop / test
 
 ```sh
-node tests/run-tests.js          # 13 tests incl. 2,000-note scale smoke
+node tests/run-tests.js          # 18 tests incl. trial/admin + scale smoke
 python3 -m http.server 8000      # then open http://localhost:8000
 ```
 

@@ -1901,6 +1901,8 @@
     document.querySelectorAll("[data-upgrade]").forEach(function (button) {
       button.addEventListener("click", function () {
         var plan = button.dataset.upgrade;
+        var interval = button.dataset.interval || "monthly";
+        var migration = button.dataset.migration === "true";
         if (!backend.configured) {
           setStatus("Checkout opening soon — Personal will be $7.99/mo " +
             "($69.99/yr), Pro $9.99/mo ($99.99/yr), migration first year " +
@@ -1915,7 +1917,9 @@
           return;
         }
         setStatus("Opening checkout…");
-        backend.client.functions.invoke("stripe-checkout", { body: { plan: plan } })
+        backend.client.functions.invoke("stripe-checkout", {
+          body: { plan: plan, interval: interval, migration: migration }
+        })
           .then(function (res) {
             if (res.error || !res.data || !res.data.url) throw new Error("unconfigured");
             window.location.href = res.data.url;

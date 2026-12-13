@@ -1,8 +1,16 @@
-// Uncounted — stripe-webhook edge function (skeleton, ready to configure).
+// Mindtrotter — stripe-webhook edge function.
 //
 // Receives Stripe events, verifies the signature, and updates
-// public.profiles.plan / stripe_customer_id / stripe_subscription_id using
-// the service-role key. This is the ONLY writer of plan fields.
+// public.profiles.plan / plan_status / stripe_customer_id /
+// stripe_subscription_id using the service-role key. This is the ONLY
+// writer of plan fields.
+//
+// Plan names come from checkout metadata: "personal" ($7.99/mo,
+// $69.99/yr) or "pro" ($9.99/mo, $99.99/yr). The interval
+// (monthly/yearly) and migration flag (50%-off first year) also ride in
+// session + subscription metadata; profiles has no column for them, so
+// they stay on the Stripe subscription for billing/reporting and only
+// the plan name is written here.
 //
 // Deploy with JWT verification OFF (Stripe can't send a Supabase JWT):
 //   supabase functions deploy stripe-webhook --no-verify-jwt
@@ -103,39 +111,65 @@ Deno.serve(async (req: Request) => {
       ? obj["client_reference_id"]
       : null);
 
+  // Only the two real plan names are ever written; anything else in
+  // metadata (missing, stale, tampered) grants nothing.
+  const plan = metadata["plan"] === "personal" || metadata["plan"] === "pro"
+    ? metadata["plan"]
+    : null;
+
+  // Supabase returns errors instead of throwing; surface them so the
+  // catch below answers 500 and Stripe retries instead of the plan
+  // change being silently lost.
+  async function updateProfile(fields: Record<string, unknown>) {
+    const { error } = await admin.from("profiles").update(fields)
+      .eq("id", userId);
+    if (error) throw error;
+  }
+
   try {
     switch (event.type) {
       case "checkout.session.completed": {
-        if (!userId) break;
-        await admin.from("profiles").update({
-          plan: metadata["plan"] === "migration" ? "migration" : "founding",
+        if (!userId || !plan) break;
+        // A completed session is not proof of payment (async payment
+        // methods); only grant on paid / no-payment-required. The
+        // subscription.updated handler grants once it goes active.
+        const paymentStatus = obj["payment_status"] as string | undefined;
+        if (
+          paymentStatus !== undefined && paymentStatus !== "paid" &&
+          paymentStatus !== "no_payment_required"
+        ) break;
+        await updateProfile({
+          plan,
+          plan_status: "active",
           stripe_customer_id: (obj["customer"] as string) ?? null,
           stripe_subscription_id: (obj["subscription"] as string) ?? null,
-        }).eq("id", userId);
+        });
         break;
       }
       case "customer.subscription.updated": {
         if (!userId) break;
         const status = obj["status"] as string;
-        if (status === "active" || status === "trialing") {
-          await admin.from("profiles").update({
-            plan: metadata["plan"] === "migration" ? "migration" : "founding",
+        if ((status === "active" || status === "trialing") && plan) {
+          await updateProfile({
+            plan,
+            plan_status: "active",
             stripe_subscription_id: (obj["id"] as string) ?? null,
-          }).eq("id", userId);
+          });
         } else if (
           status === "canceled" || status === "unpaid" ||
           status === "incomplete_expired"
         ) {
-          await admin.from("profiles").update({ plan: "free" })
-            .eq("id", userId);
+          await updateProfile({ plan: "free", plan_status: "canceled" });
         }
         break;
       }
       case "customer.subscription.deleted": {
         if (!userId) break;
-        await admin.from("profiles")
-          .update({ plan: "free", stripe_subscription_id: null })
-          .eq("id", userId);
+        await updateProfile({
+          plan: "free",
+          plan_status: "canceled",
+          stripe_subscription_id: null,
+        });
         break;
       }
       default:

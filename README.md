@@ -2,6 +2,8 @@
 
 **Your mind roams. Your notes follow. No feed, no rot.**
 
+Live at https://mindtrotter.yourfriendjamesreynolds.com
+
 We never count your notes.
 
 A local-first notes home for people moving from Mem (shutting down: read-only

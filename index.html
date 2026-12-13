@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mindtrotter — Your mind roams. Your notes follow. Import from Mem or Evernote in minutes.</title>
-  <meta name="description" content="Moving from Mem or leaving Evernote? Drop your Mem ZIP or Evernote ENEX into Mindtrotter and keep your notes, collections, tags, and dates. Your mind roams, your notes follow — no feed, no rot. 14-day free trial, then Personal $7.99/mo. No note caps on paid plans. Export anytime.">
+  <meta name="description" content="Moving from Mem or leaving Evernote? Try the Mindtrotter demo, then start a free 14-day trial (no card) and import your Mem ZIP or Evernote ENEX — notes, collections, tags, and dates preserved. Personal $7.99/mo, the price you remember, locked in: we will never raise your price on you.">
   <link rel="stylesheet" href="styles.css">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="apple-touch-icon" href="assets/icon-combined.svg">
@@ -28,14 +28,14 @@
       <a href="#from-mem">Moving from Mem</a>
       <a href="#from-evernote">Leaving Evernote</a>
       <a href="#migrate">How import works</a>
-      <a href="#app">Your notes</a>
+      <a href="#app">Demo</a>
       <a href="#pricing">Pricing</a>
       <a href="#faq">FAQ</a>
     </nav>
-    <span class="auth-state" id="auth-state">Local only — sign in to sync</span>
+    <span class="auth-state" id="auth-state">Demo — sample notes only</span>
     <button class="button button-small button-ghost" type="button" id="auth-toggle">Sign in</button>
     <button class="button button-small button-ghost" type="button" id="admin-toggle" hidden>Admin</button>
-    <a class="button button-small button-primary header-import" href="#app">Import from Mem / Evernote</a>
+    <button class="button button-small button-primary header-import" type="button" data-start-trial>Start your free trial</button>
   </header>
 
   <main id="top">
@@ -46,15 +46,15 @@
         <h1 id="hero-title">Moving from Mem?<br>Leaving Evernote?<br><em>Your mind roams. Your notes follow.</em></h1>
         <p class="lede">Mindtrotter is a notes home with a 14-day free trial and paid plans that never count your notes. No feed, no rot — just your thinking, kept. Bring your whole library from Mem or Evernote in about two minutes — notes, collections, tags, and dates included — and leave whenever you want with a plain markdown export.</p>
         <div class="hero-actions">
-          <label class="button button-primary button-import" for="hero-file-input">Import from Mem / Evernote — free trial</label>
-          <input id="hero-file-input" class="visually-hidden" type="file" accept=".zip,.enex,.md,.markdown" multiple>
+          <button class="button button-primary" type="button" data-start-trial>Start your free trial</button>
+          <a class="button button-ghost" href="#app">Try the demo</a>
           <a class="button button-ghost" href="#migrate">See how import works</a>
         </div>
         <p class="hero-line">See your whole life already there — it just feels like your app again, before you pay the price you remember.</p>
         <ul class="promise-list">
           <li><strong>14-day free trial.</strong> Full access, no card — import everything and see it preserved.</li>
-          <li><strong>Export anytime.</strong> Plain Markdown ZIP, whenever you want.</li>
-          <li><strong>The old happy price.</strong> Personal $7.99/mo, Pro $9.99/mo — what Evernote charged before the squeeze. Paid plans never count notes.</li>
+          <li><strong>Price locked in.</strong> The price you sign up at is your price — we will never raise it on you. Ever.</li>
+          <li><strong>The old happy price.</strong> Personal $7.99/mo ($69.99/yr), Pro $9.99/mo ($99.99/yr) — what Evernote charged before the squeeze. Paid plans never count notes.</li>
         </ul>
       </div>
       <div class="hero-card" aria-label="Import preview">
@@ -64,10 +64,10 @@
           <span class="dot" aria-hidden="true"></span>
           <span class="hero-card-title">Your migration</span>
         </div>
-        <div class="dropzone" id="hero-dropzone" tabindex="0" role="button" aria-label="Drop a Mem ZIP or Evernote ENEX file here, or press Enter to choose a file">
-          <p class="dropzone-big">Drop your export here</p>
-          <p>Mem <code>.zip</code> · Evernote <code>.enex</code> · Markdown <code>.md</code></p>
-          <p class="dropzone-note">Looks like the same place you remember. Parsed on your device — guest mode uploads nothing; sign in only if you want sync.</p>
+        <div class="dropzone" id="hero-dropzone" tabindex="0" role="button" aria-label="Open the Mindtrotter demo with sample notes">
+          <p class="dropzone-big">See it with sample notes</p>
+          <p>Click through the demo below — notebooks, tags, search, the works.</p>
+          <p class="dropzone-note">Demo only: nothing saves. Start your free trial and your Mem <code>.zip</code> or Evernote <code>.enex</code> import lands in a place that looks like the same place you remember.</p>
         </div>
         <dl class="migration-stats">
           <div><dt>Notes</dt><dd>All of them</dd></div>
@@ -86,14 +86,14 @@
     <section class="section" id="from-mem" aria-labelledby="from-mem-title">
       <p class="eyebrow">Moving from Mem?</p>
       <h2 id="from-mem-title">Your notes go read-only December 18.</h2>
-      <p class="section-body">Mem announced it's shutting down: notes turn read-only on <strong>December 18, 2026</strong>, and the service closes <strong>January 15, 2027</strong>. After that, the export on your computer is the only copy left. Don't just download a ZIP and let it sit in a folder — drop it into Mindtrotter and your notes are alive again: searchable, organized by your collections, dates intact. The import happens entirely in your browser. We never see your notes.</p>
+      <p class="section-body">Mem announced it's shutting down: notes turn read-only on <strong>December 18, 2026</strong>, and the service closes <strong>January 15, 2027</strong>. After that, the export on your computer is the only copy left. Don't just download a ZIP and let it sit in a folder — start your free trial, import it into Mindtrotter, and your notes are alive again: searchable, organized by your collections, dates intact.</p>
       <p class="section-body"><strong>Small print:</strong> do a first export now, and a final one after December 18 when nothing can change anymore. Mem Chat history and Mem's AI layer aren't in the export ZIP, so no importer can bring them.</p>
     </section>
 
     <section class="section" id="from-evernote" aria-labelledby="from-evernote-title">
       <p class="eyebrow">Leaving Evernote?</p>
       <h2 id="from-evernote-title">50 notes is not a free plan. It's a countdown.</h2>
-      <p class="section-body">Evernote's free plan now holds 50 notes on one device. Starter is $99 a year and stops at 1,000 notes. If your archive is bigger than that, the uncapped plan is $249.99 a year. Mindtrotter doesn't play that game: Personal is <strong>$7.99 a month</strong> — the price Evernote charged before the squeeze — whether you have 60 notes or 60,000. Export your notebooks as ENEX files, drop them in, and your tags and dates come with you.</p>
+      <p class="section-body">Evernote's free plan now holds 50 notes on one device. Starter is $99 a year and stops at 1,000 notes. If your archive is bigger than that, the uncapped plan is $249.99 a year. Mindtrotter doesn't play that game: Personal is <strong>$7.99 a month</strong> — the price Evernote charged before the squeeze — whether you have 60 notes or 60,000. Export your notebooks as ENEX files, start your free trial, import them, and your tags and dates come with you.</p>
       <p class="section-body"><strong>Small print:</strong> ENEX export only works in the Evernote desktop app for Mac or Windows. One file per notebook; import them all at once. Decrypt encrypted notes first — they export locked otherwise.</p>
     </section>
 
@@ -104,17 +104,17 @@
         <article class="step-card">
           <p class="step-num">1</p>
           <h3>Export from Mem</h3>
-          <p>Mem → <strong>Settings → Exports → Start new export → My Computer → Start export</strong>, then Download when ready. Tick audio recordings only if you want meeting audio (transcripts come by default). Drop the ZIP here: notes, collection indexes, and attachments come across. If there's an <code>export-report.md</code> in the ZIP, read it — that's Mem flagging anything it couldn't include.</p>
+          <p>Mem → <strong>Settings → Exports → Start new export → My Computer → Start export</strong>, then Download when ready. Tick audio recordings only if you want meeting audio (transcripts come by default). Start your free trial and import the ZIP: notes, collection indexes, and attachments come across. If there's an <code>export-report.md</code> in the ZIP, read it — that's Mem flagging anything it couldn't include.</p>
         </article>
         <article class="step-card">
           <p class="step-num">2</p>
           <h3>Or export from Evernote</h3>
-          <p>Evernote desktop app (Mac/Windows only — not Web or phone): right-click a notebook → <strong>Export…</strong> → <strong>ENEX</strong>, leave every attribute ticked (tags, created date, author). Repeat per notebook, then drop all the <code>.enex</code> files here at once. The file name becomes the notebook.</p>
+          <p>Evernote desktop app (Mac/Windows only — not Web or phone): right-click a notebook → <strong>Export…</strong> → <strong>ENEX</strong>, leave every attribute ticked (tags, created date, author). Repeat per notebook, then import all the <code>.enex</code> files at once during your trial. The file name becomes the notebook.</p>
         </article>
         <article class="step-card">
           <p class="step-num">3</p>
-          <h3>Search, write, leave anytime</h3>
-          <p>Full-text search across everything you brought. And if you ever want out, one click exports a clean Markdown ZIP — no hostage negotiations.</p>
+          <h3>Search and write</h3>
+          <p>Full-text search across everything you brought, during your trial and on any paid plan. Export a clean Markdown ZIP anytime while you are subscribed.</p>
         </article>
       </div>
     </section>
@@ -123,20 +123,20 @@
     <section class="section" id="best-of-both" aria-labelledby="best-title">
       <p class="eyebrow">The best of both</p>
       <h2 id="best-title">Evernote's familiarity. Mem's polish. Neither one's pricing.</h2>
-      <p class="section-body">Notebooks, tags, and a three-pane library your archive already knows how to live in — plus capture-first speed, collections a note can belong to more than one of, and optional ask-your-notes AI with your own key. What we left behind: note caps, device caps, $249.99 renewals, shutdown countdowns, and export held hostage.</p>
+      <p class="section-body">Notebooks, tags, and a three-pane library your archive already knows how to live in — plus capture-first speed, collections a note can belong to more than one of, and optional ask-your-notes AI with your own key. What we left behind: note caps, device caps, $249.99 renewals, and shutdown countdowns.</p>
       <div class="table-wrap">
         <table class="feature-table">
           <caption>What's live today vs. what's coming — if it's in the right column, it is not in the app yet.</caption>
-          <thead><tr><th scope="col">Feature</th><th scope="col">v1 — live today (free)</th><th scope="col">Phase 2 — founding plan</th></tr></thead>
+          <thead><tr><th scope="col">Feature</th><th scope="col">v1 — live today (trial &amp; paid)</th><th scope="col">Phase 2 — founding plan</th></tr></thead>
           <tbody>
             <tr><td>Mem ZIP import (notes, collections, dates)</td><td>✅</td><td></td></tr>
             <tr><td>Evernote ENEX import (notebooks, tags, dates)</td><td>✅</td><td></td></tr>
             <tr><td>Three-pane library: notebooks/collections, tags, pin &amp; archive</td><td>✅</td><td></td></tr>
             <tr><td>Capture-first editor + stream</td><td>✅</td><td></td></tr>
             <tr><td>Full-text search, on-device</td><td>✅</td><td></td></tr>
-            <tr><td>Markdown ZIP export, anytime</td><td>✅</td><td></td></tr>
+            <tr><td>Markdown ZIP export (trial &amp; paid)</td><td>✅</td><td></td></tr>
             <tr><td>AI ask/search over your notes</td><td>✅ Bring your own API key</td><td>Hosted AI after revenue covers it</td></tr>
-            <tr><td>Accounts + sync across devices</td><td>✅ Free account, offline queue</td><td></td></tr>
+            <tr><td>Accounts + sync across devices</td><td>✅ 14-day free trial, no card; offline queue</td><td></td></tr>
             <tr><td>Web clipper</td><td>—</td><td>✅</td></tr>
             <tr><td>OCR (search text inside images/scans)</td><td>—</td><td>✅</td></tr>
             <tr><td>Payments / plan billing</td><td>14-day free trial; checkout opening soon</td><td>Personal $7.99/mo · Pro $9.99/mo · migration first year half price</td></tr>
@@ -148,15 +148,15 @@
     <section class="section app-section" id="app" aria-labelledby="app-title">
       <div class="app-heading">
         <div>
-          <p class="eyebrow">Your notes, on your device</p>
-          <h2 id="app-title">The library</h2>
+          <p class="eyebrow" id="app-eyebrow">Demo — sample notes, nothing saves</p>
+          <h2 id="app-title">Try the demo</h2>
         </div>
-        <p class="app-note" id="sync-note">Local only — sign in to sync. Guest notes live in this browser (IndexedDB); export a backup ZIP regularly.</p>
+        <p class="app-note" id="sync-note">Demo: click through sample notes — nothing saves. Start your free 14-day trial (no card) to import your Mem or Evernote library for real.</p>
       </div>
 
       <div class="auth-panel" id="auth-panel" hidden>
-        <h3 id="auth-title">Sign in to sync your notes</h3>
-        <p id="auth-copy">Guest mode keeps notes in this browser only. Create an account for a 14-day free trial with full access and sync — no card required.</p>
+        <h3 id="auth-title">Start your free 14-day trial</h3>
+        <p id="auth-copy">Create an account — no card — for 14 days of full access: import your whole Mem or Evernote library, search it, sync it. Then Personal is $7.99/mo, locked in. We will never raise your price on you.</p>
         <form id="auth-form" class="auth-form">
           <label class="field"><span>Email</span>
             <input id="auth-email" type="email" autocomplete="email" required></label>
@@ -164,7 +164,7 @@
             <input id="auth-password" type="password" autocomplete="current-password" required minlength="6"></label>
           <div class="auth-actions">
             <button class="button button-primary" type="submit" id="auth-signin">Sign in</button>
-            <button class="button button-ghost" type="button" id="auth-signup">Create account</button>
+            <button class="button button-ghost" type="button" id="auth-signup">Start free trial</button>
             <button class="button button-ghost" type="button" id="auth-signout" hidden>Sign out</button>
           </div>
         </form>
@@ -172,6 +172,22 @@
       </div>
 
       <div class="trial-banner" id="trial-banner" hidden></div>
+
+      <div class="demo-banner" id="demo-banner">
+        <strong>Demo mode.</strong> These are sample notes — click around, search, open anything. Nothing saves or imports here.
+        <button class="button button-primary button-small" type="button" data-start-trial>Start your free trial</button>
+        <span>No card. 14 days of full access, import included.</span>
+      </div>
+
+      <div class="lock-screen" id="lock-screen" hidden>
+        <h3>Your trial has ended — your library is locked.</h3>
+        <p>Your notes are kept safe, exactly as you left them. Upgrade to get back in: Personal $7.99/mo ($69.99/yr) or Pro $9.99/mo ($99.99/yr) — the price you remember, locked in. We will never raise your price on you.</p>
+        <div class="hero-actions">
+          <button class="button button-primary" type="button" data-upgrade="personal" data-interval="monthly" data-migration="false">Upgrade — Personal $7.99/mo</button>
+          <button class="button button-ghost" type="button" data-upgrade="pro" data-interval="monthly" data-migration="false">Upgrade — Pro $9.99/mo</button>
+        </div>
+        <p class="price-note">Checkout is opening soon. Until billing starts, contact us and we will restore your access — your notes are not deleted.</p>
+      </div>
 
       <section class="admin-panel" id="admin-panel" hidden aria-labelledby="admin-title">
         <div class="admin-head">
@@ -225,7 +241,7 @@
       </div>
 
       <div class="app-actions">
-        <label class="button button-primary button-import" for="app-file-input">Import from Mem / Evernote</label>
+        <button class="button button-primary button-import" type="button" id="import-button">Import from Mem / Evernote</button>
         <button class="button button-ghost" id="new-note-button" type="button">+ New note</button>
         <input id="app-file-input" class="visually-hidden" type="file" accept=".zip,.enex,.md,.markdown" multiple>
         <button class="button button-ghost" id="export-button" type="button">Export Markdown ZIP</button>
@@ -275,7 +291,7 @@
           <ul class="note-list" id="note-list"></ul>
           <div class="empty-state" id="empty-state" hidden>
             <h3>Nothing here yet — and that is fixable in 2 minutes.</h3>
-            <p>Import your Mem ZIP or Evernote ENEX above, load the sample notes to look around, or write your first note. However many you bring, we will not count them.</p>
+            <p>Import your Mem ZIP or Evernote ENEX above, or write your first note. However many you bring, we will not count them.</p>
           </div>
         </div>
 
@@ -292,7 +308,7 @@
           <p class="price">$7.99<span>/month</span></p>
           <p>$69.99/year. The price Evernote charged before the squeeze. Unlimited notes, notebooks, collections, and tags; sync on every device; import and export included — because those are table stakes, not upsells.</p>
           <button class="button button-primary" type="button" data-upgrade="personal" data-interval="monthly" data-migration="false">Upgrade — Personal $7.99/mo</button>
-          <p class="price-note">Start with a 14-day free trial, no card. Checkout is opening soon; until billing starts you pay nothing, and your notes are yours either way.</p>
+          <p class="price-note">Start with a 14-day free trial, no card. Checkout is opening soon; until billing starts you pay nothing.</p>
         </article>
         <article class="price-card">
           <h3>Pro</h3>
@@ -305,10 +321,10 @@
           <h3>The promise</h3>
           <ul class="promise-list">
             <li>Paid plans never count your notes.</li>
-            <li>14-day free trial, no card. After it, your library stays readable and exportable — never hostage.</li>
-            <li>Export to plain Markdown anytime, free.</li>
-            <li>Price changes apply to new members first, founders keep theirs.</li>
-            <li>If we ever shut down, export stays on until the last day.</li>
+            <li><strong>Price guarantee:</strong> the price you sign up at is your price, locked in. We will never raise it on you — if prices ever change, they change for new members only.</li>
+            <li>14-day free trial, no card, full access including import.</li>
+            <li>Straight talk: if the trial ends and you have not upgraded, your library locks until you do. Your notes are kept safe, never deleted — upgrade and everything is right where you left it.</li>
+            <li>Export to plain Markdown anytime during your trial or paid plan.</li>
           </ul>
         </article>
       </div>
@@ -320,7 +336,7 @@
       <div class="faq-list">
         <details>
           <summary>Where do my notes live?</summary>
-          <p>Guest mode: in your browser, on this device only — clearing site data deletes them, so export backups. Signed in: synced to your private account in our database, where access rules mean only you can read your notes, with a local cache for offline use.</p>
+          <p>The demo uses sample notes only — nothing you do there saves. With an account (trial or paid), your notes sync to your private account in our database, where access rules mean only you can read them, with a local cache for offline use.</p>
         </details>
         <details>
           <summary>What exactly is preserved on import?</summary>
@@ -332,11 +348,11 @@
         </details>
         <details>
           <summary>Can I leave?</summary>
-          <p>Yes, in one click: Export Markdown ZIP gives you every note as a plain <code>.md</code> file with frontmatter, plus attachments. That ZIP re-imports here, and opens anywhere Markdown does.</p>
+          <p>During your trial or paid plan, yes, in one click: Export Markdown ZIP gives you every note as a plain <code>.md</code> file with frontmatter, plus attachments. If your trial ends without upgrading, your library locks — including export — until you upgrade. Your notes are kept safe in the meantime.</p>
         </details>
         <details>
           <summary>Is my data private?</summary>
-          <p>Yes. Guest notes stay in your own browser and are never uploaded. Signed-in notes sync to your private account, protected by per-user access rules — only you can read them, and our admin tools show account counts, never note content. Export a plain Markdown ZIP anytime and verify everything yourself.</p>
+          <p>Yes. Demo notes are samples. Your real notes sync to your private account, protected by per-user access rules — only you can read them, and our admin tools show account counts, never note content.</p>
         </details>
         <details>
           <summary>I'm from Mem — what about my chat history and AI organization?</summary>
@@ -344,7 +360,7 @@
         </details>
         <details>
           <summary>I'm from Evernote — do I have to export notebook by notebook?</summary>
-          <p>Yes — Evernote has no export-everything button, and export only exists in the desktop app. It's a few clicks per notebook, and you can drop all the ENEX files into Mindtrotter at once. Decrypt encrypted notes first; they export locked otherwise, and Mindtrotter will count and flag any it finds.</p>
+          <p>Yes — Evernote has no export-everything button, and export only exists in the desktop app. It's a few clicks per notebook, and you can import all the ENEX files into Mindtrotter at once during your trial. Decrypt encrypted notes first; they export locked otherwise, and Mindtrotter will count and flag any it finds.</p>
         </details>
         <details>
           <summary>What if I have a huge library?</summary>
@@ -352,7 +368,7 @@
         </details>
         <details>
           <summary>How does the 14-day free trial work?</summary>
-          <p>Create an account — no card — and you get 14 days of full access: import your whole Mem or Evernote library and see your whole life already there, in a place that looks like the same place you remember. Search it, sync it. After the trial, pick Personal ($7.99/mo) or Pro ($9.99/mo) to keep writing. If you don't, your library stays readable, searchable, and exportable. Nothing is deleted and nothing is held hostage.</p>
+          <p>Create an account — no card — and you get 14 days of full access: import your whole Mem or Evernote library and see your whole life already there, in a place that looks like the same place you remember. Search it, sync it, export it. After the trial, pick Personal ($7.99/mo) or Pro ($9.99/mo) — the price you remember, locked in; we will never raise your price on you. If you don't upgrade, your library locks until you do. Your notes are kept safe, never deleted, and upgrade puts everything right back in your hands.</p>
         </details>
         <details>
           <summary>Why “<span data-brand-text>Mindtrotter</span>”?</summary>
@@ -363,7 +379,7 @@
   </main>
 
   <nav class="mobile-nav" aria-label="App">
-    <a href="#app">Library</a>
+    <a href="#app">Demo</a>
     <a href="#app" id="mobile-capture-link">Capture</a>
     <a href="#app" id="mobile-search-link">Search</a>
     <a href="#app" id="mobile-import-link">Import</a>
@@ -373,7 +389,7 @@
   <footer class="site-footer">
     <p><strong data-brand-text>Mindtrotter</strong> — your mind roams, your notes follow. No feed, no rot. We never count your notes.</p>
     <p class="footer-note">Mindtrotter is an independent product. It is not affiliated with, endorsed by, or sponsored by Mem or Evernote. Mem and Evernote are trademarks of their respective owners, referenced here only to describe import compatibility.</p>
-    <p class="footer-note">Guest notes stay in your browser. Signed-in notes sync to your private account. We never track or read your note content.</p>
+    <p class="footer-note">Demo notes are samples. Your library syncs to your private account. We never track or read your note content.</p>
   </footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous" referrerpolicy="no-referrer"></script>

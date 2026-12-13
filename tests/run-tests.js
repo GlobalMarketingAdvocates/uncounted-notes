@@ -176,9 +176,16 @@ test("re-export dedupe: same content, new entry date, same key + source_id", () 
 });
 
 
-test("trial: guest / missing profile can always write (never lock out)", () => {
-  assert.strictEqual(U.trialState(null).status, "guest");
-  assert.strictEqual(U.canWrite(null), true);
+test("funnel: guest is demo-only — no write/import/export/access", () => {
+  const g = U.trialState(null);
+  assert.strictEqual(g.status, "guest");
+  assert.strictEqual(g.demo, true);
+  assert.strictEqual(g.locked, false);
+  assert.strictEqual(g.canAccess, false);
+  assert.strictEqual(g.canWrite, false);
+  assert.strictEqual(g.canImport, false);
+  assert.strictEqual(g.canExport, false);
+  assert.strictEqual(U.canWrite(null), false);
   // Signed in, pre-migration profile without trial stamp: writable.
   assert.strictEqual(U.canWrite({ plan: "free" }), true);
 });
@@ -190,18 +197,25 @@ test("trial: active trial counts days remaining, can write", () => {
   assert.strictEqual(t.status, "trial");
   assert.strictEqual(t.daysRemaining, 14);
   assert.strictEqual(t.canWrite, true);
+  assert.strictEqual(t.canImport, true);
+  assert.strictEqual(t.canExport, true);
+  assert.strictEqual(t.locked, false);
   const lastDay = U.trialState(
     { plan: "trial", trial_ends_at: "2026-12-13T18:00:00.000Z" }, now);
   assert.strictEqual(lastDay.daysRemaining, 1);
   assert.strictEqual(lastDay.canWrite, true);
 });
 
-test("trial: expired trial is read-only", () => {
+test("trial: expired trial is LOCKED OUT — no access/read/export", () => {
   const t = U.trialState(
     { plan: "trial", plan_status: "trialing", trial_ends_at: "2026-12-12T12:00:00.000Z" },
     "2026-12-13T12:00:00.000Z");
   assert.strictEqual(t.status, "expired");
+  assert.strictEqual(t.locked, true);
+  assert.strictEqual(t.canAccess, false);
   assert.strictEqual(t.canWrite, false);
+  assert.strictEqual(t.canImport, false);
+  assert.strictEqual(t.canExport, false);
   assert.strictEqual(t.daysRemaining, 0);
 });
 

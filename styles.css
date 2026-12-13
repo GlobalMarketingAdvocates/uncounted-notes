@@ -420,3 +420,17 @@ body.is-dragging-file::after {
   .hero-app-icon { display: block; }
   .site-header { padding-top: 0.55rem; padding-bottom: 0.55rem; }
 }
+
+/* Funnel: demo + locked states (James, Dec 13) */
+.demo-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem;
+  border: 1px solid var(--green); background: var(--green-tint, #e7f4ec);
+  border-radius: 12px; padding: 0.9rem 1.1rem; margin: 1rem 0; }
+.demo-banner[hidden] { display: none; }
+.lock-screen { border: 1px solid #b45309; background: #fffbeb; border-radius: 16px;
+  padding: 2rem; margin: 1.5rem 0; text-align: left; }
+.lock-screen[hidden] { display: none; }
+.lock-screen h3 { font-family: var(--serif); font-size: 1.6rem; margin-top: 0; }
+body.is-locked .capture-bar, body.is-locked .view-tabs, body.is-locked .toolbar,
+body.is-locked .app-actions, body.is-locked .ask-panel, body.is-locked .library-grid,
+body.is-locked .demo-banner { display: none !important; }
+body.is-demo .detail-actions button:not(.mobile-back) { display: none; }

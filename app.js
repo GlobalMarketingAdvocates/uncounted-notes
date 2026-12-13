@@ -425,35 +425,47 @@
   function trialState(profile, now) {
     var at = now ? new Date(now).getTime() : Date.now();
     if (!profile) {
-      // Guest/local mode, or profile not loaded yet (incl. pre-migration
-      // backend): never lock the user out on missing data.
-      return { status: "guest", canWrite: true, daysRemaining: null, trialEndsAt: null };
+      // Guest: DEMO ONLY (James, Dec 13). Sample notes, click-through,
+      // nothing saves/imports/exports until signup starts the trial.
+      return { status: "guest", demo: true, locked: false, canAccess: false,
+               canWrite: false, canImport: false, canExport: false,
+               daysRemaining: null, trialEndsAt: null };
     }
     if (isAdminProfile(profile)) {
-      return { status: "admin", canWrite: true, daysRemaining: null,
+      return { status: "admin", demo: false, locked: false, canAccess: true,
+               canWrite: true, canImport: true, canExport: true, daysRemaining: null,
                trialEndsAt: profile.trial_ends_at || null };
     }
     var plan = String(profile.plan || "free").toLowerCase();
     var planStatus = String(profile.plan_status || "").toLowerCase();
     if (PAID_PLANS.indexOf(plan) >= 0 &&
         planStatus !== "canceled" && planStatus !== "expired") {
-      return { status: "paid", canWrite: true, daysRemaining: null,
+      return { status: "paid", demo: false, locked: false, canAccess: true,
+               canWrite: true, canImport: true, canExport: true, daysRemaining: null,
                trialEndsAt: profile.trial_ends_at || null };
     }
     if (!profile.trial_ends_at) {
       // Signed in but no trial stamp (backend migration not applied yet).
-      return { status: "trial", canWrite: true, daysRemaining: null, trialEndsAt: null };
+      return { status: "trial", demo: false, locked: false, canAccess: true,
+               canWrite: true, canImport: true, canExport: true,
+               daysRemaining: null, trialEndsAt: null };
     }
     var ends = new Date(profile.trial_ends_at).getTime();
     if (isNaN(ends)) {
-      return { status: "trial", canWrite: true, daysRemaining: null, trialEndsAt: null };
+      return { status: "trial", demo: false, locked: false, canAccess: true,
+               canWrite: true, canImport: true, canExport: true,
+               daysRemaining: null, trialEndsAt: null };
     }
     if (ends > at) {
-      return { status: "trial", canWrite: true,
+      return { status: "trial", demo: false, locked: false, canAccess: true,
+               canWrite: true, canImport: true, canExport: true,
                daysRemaining: Math.max(1, Math.ceil((ends - at) / 86400000)),
                trialEndsAt: profile.trial_ends_at };
     }
-    return { status: "expired", canWrite: false, daysRemaining: 0,
+    // Trial ended, no upgrade: LOCKED OUT (James, Dec 13). No reading,
+    // no export — upgrade is the only door back in. Data is retained.
+    return { status: "expired", demo: false, locked: true, canAccess: false,
+             canWrite: false, canImport: false, canExport: false, daysRemaining: 0,
              trialEndsAt: profile.trial_ends_at };
   }
   function canWrite(profile, now) { return trialState(profile, now).canWrite; }
@@ -833,21 +845,64 @@
   };
 
 
-  /* Trial gate: signed-in + expired trial + no paid plan = read-only.
-   * Export/search/read always work. Guests and admins always write.
-   * (Client enforcement; RLS-level write gate is the pre-charging
-   * follow-up noted in migration 0002.) */
-  function writeBlocked() {
-    return !!(backend.user && backend.profile && !canWrite(backend.profile));
+  /* Funnel gate (James, Dec 13): guests get a click-through DEMO only;
+   * signup (no card) starts the 14-day trial with full access incl.
+   * import; trial end without upgrade = LOCKED OUT (no read/export),
+   * data retained, upgrade restores access. Paid/admin always in.
+   * Client enforcement for now; RLS-level gate is the pre-charging
+   * follow-up noted in migration 0002. */
+  function accessState() {
+    if (!backend.user) return trialState(null); // guest = demo
+    if (!backend.profile) {
+      // Signed in, profile not loaded / pre-migration: treat as trial
+      // rather than locking a paying/admin user out on a fetch error.
+      return { status: "trial", demo: false, locked: false, canAccess: true,
+               canWrite: true, canImport: true, canExport: true,
+               daysRemaining: null, trialEndsAt: null };
+    }
+    return trialState(backend.profile);
+  }
+  function promptSignup(action) {
+    var panel = document.getElementById("auth-panel");
+    if (panel) panel.hidden = false;
+    setStatus("That's the demo — sample notes only, nothing saves here. " +
+      "Start your free 14-day trial (no card) to " +
+      (action || "use Mindtrotter for real") + ".", true);
+    var authStatus = document.getElementById("auth-status");
+    if (authStatus) authStatus.textContent =
+      "Create your account to start the free 14-day trial — no card required.";
+    document.getElementById("app").scrollIntoView({ behavior: "smooth" });
+    var email = document.getElementById("auth-email");
+    if (email) setTimeout(function () { email.focus(); }, 350);
   }
   function guardWrite(action) {
-    if (!writeBlocked()) return true;
-    setStatus("Your 14-day trial has ended, so your library is read-only. " +
-      "You can still read, search, and export everything. Upgrade to " +
-      (action || "keep writing") + " — checkout is opening soon.", true);
+    var a = accessState();
+    if (a.canWrite) return true;
+    if (a.demo) { promptSignup(action); return false; }
+    setStatus("Your 14-day trial has ended and your library is locked. " +
+      "Your notes are kept safe — upgrade to get back in.", true);
     var pricing = document.getElementById("pricing");
     if (pricing) pricing.scrollIntoView({ behavior: "smooth" });
     return false;
+  }
+  function demoNotes() {
+    var now = Date.now();
+    return [
+      { id: "demo-1", title: "Welcome to the Mindtrotter demo", collections: ["Getting started"], tags: ["demo"], pinned: true,
+        body: "This is a **click-through demo** with sample notes — look around, search, open notes. Nothing here saves.\n\nStart your free 14-day trial (no card) and this becomes your real library: import your **Mem ZIP** or **Evernote ENEX** and see your whole life already there.",
+        createdAt: new Date(now - 86400000 * 2).toISOString() },
+      { id: "demo-2", title: "Moving from Mem checklist", collections: ["Migration"], tags: ["mem", "checklist"],
+        body: "1. Mem \u2192 Settings \u2192 Exports \u2192 Start new export\n2. My Computer, download the ZIP\n3. Start your Mindtrotter trial and drop the ZIP in\n4. Notes, collections, tags, and dates come across\n\nMem notes go read-only December 18, 2026.",
+        createdAt: new Date(now - 86400000).toISOString() },
+      { id: "demo-3", title: "Leaving Evernote checklist", collections: ["Migration"], tags: ["evernote", "checklist"],
+        body: "1. Evernote **desktop** app (export doesn't exist on Web/phone)\n2. Right-click each notebook \u2192 Export\u2026 \u2192 ENEX\n3. Start your trial, drop every .enex file in at once\n\nPersonal is $7.99/mo \u2014 the price you remember, locked in. We will never raise your price on you.",
+        createdAt: new Date(now - 3600000).toISOString() },
+      { id: "demo-4", title: "Ideas while wandering", collections: ["Personal"], tags: ["ideas"],
+        body: "Your mind roams. Your notes follow. No feed, no rot, no note counter \u2014 60 notes or 60,000, same price.",
+        createdAt: new Date(now - 1800000).toISOString() }
+    ].map(function (s) {
+      return normalizeNote(Object.assign(s, { updatedAt: s.createdAt, source: "manual" }));
+    });
   }
   function fetchProfile() {
     if (!backend.client || !backend.user) {
@@ -895,6 +950,20 @@
   }
 
   function refresh() {
+    var access = accessState();
+    if (access.demo || access.locked) {
+      // Demo shows in-memory samples only; locked shows nothing.
+      // Real local/account data is never rendered in either state.
+      state.notes = access.demo ? demoNotes() : [];
+      state.attachments = [];
+      state.editingId = null;
+      if (!selectedNote()) {
+        var first = visibleNotes()[0];
+        state.selectedId = first ? first.id : null;
+      }
+      render();
+      return Promise.resolve();
+    }
     return Promise.all([store.listNotes(), store.listAttachments()]).then(function (rows) {
       state.notes = rows[0]; state.attachments = rows[1];
       if (!selectedNote()) {
@@ -1009,7 +1078,7 @@
     if (state.editingId !== null) { renderEditor(); return; }
     if (!note) {
       detail.innerHTML = '<div class="detail-placeholder"><h3 class="detail-title">Your stream is quiet.</h3>' +
-        "<p>Capture a thought above, import your Mem ZIP or Evernote ENEX, or load the sample notes.</p></div>";
+        "<p>Capture a thought above or import your Mem ZIP or Evernote ENEX.</p></div>";
       return;
     }
     var atts = state.attachments.filter(function (a) {
@@ -1274,6 +1343,7 @@
 
   /* ---------- export ---------- */
   function exportZip() {
+    if (!accessState().canExport) { guardWrite("export your notes"); return; }
     if (typeof JSZip === "undefined") {
       setStatus("ZIP library didn't load — check your connection and reload.", true);
       return;
@@ -1304,7 +1374,7 @@
     var now = Date.now();
     var samples = [
       { title: "Welcome to Mindtrotter", collections: ["Getting started"], tags: ["welcome"],
-        body: "We never count your notes.\n\n- Import your **Mem ZIP** or **Evernote ENEX** above\n- Capture thoughts in the bar at the top\n- Pin what matters, archive what's done\n- Export a Markdown ZIP whenever you want\n\nGuest notes live in this browser; sign in free to sync. Export backups regularly.",
+        body: "We never count your notes.\n\n- Import your **Mem ZIP** or **Evernote ENEX** above\n- Capture thoughts in the bar at the top\n- Pin what matters, archive what's done\n- Export a Markdown ZIP whenever you want\n\nYour trial library syncs to your account. Export a Markdown ZIP anytime while subscribed.",
         createdAt: new Date(now - 86400000 * 2).toISOString(), pinned: true },
       { title: "Moving from Mem checklist", collections: ["Getting started", "Migration"], tags: ["mem", "checklist"],
         body: "1. Mem → Settings → Exports → Start new export\n2. Choose My Computer, tick audio only if you want recordings\n3. Download the ZIP when ready\n4. Drop it into Mindtrotter\n5. Repeat with a final export after December 18, 2026\n\nMem Chat history isn't in the export — nobody can import that part.",
@@ -1321,6 +1391,7 @@
   /* ---------- BYO-key AI ask ---------- */
   var AI_KEY_STORAGE = "uncounted-openai-key";
   function askNotes() {
+    if (!accessState().canAccess) { guardWrite("ask your notes"); return; }
     var key = ($("ai-key-input").value || "").trim() ||
       (window.localStorage.getItem(AI_KEY_STORAGE) || "");
     var question = $("ai-question-input").value.trim();
@@ -1475,7 +1546,21 @@
     });
     $("export-button").addEventListener("click", exportZip);
     $("sample-button").addEventListener("click", loadSamples);
-    ["hero-file-input", "app-file-input"].forEach(function (id) {
+    var importButton = $("import-button");
+    if (importButton) importButton.addEventListener("click", function () {
+      if (!guardWrite("import your Mem or Evernote library")) return;
+      $("app-file-input").click();
+    });
+    document.querySelectorAll("[data-start-trial]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (backend.user) {
+          document.getElementById("app").scrollIntoView({ behavior: "smooth" });
+          return;
+        }
+        promptSignup("import your library and use Mindtrotter for real");
+      });
+    });
+    ["app-file-input"].forEach(function (id) {
       $(id).addEventListener("change", function (event) {
         importFiles(event.target.files);
         event.target.value = "";
@@ -1483,22 +1568,18 @@
       });
     });
     var dropzone = $("hero-dropzone");
-    ["dragenter", "dragover"].forEach(function (name) {
-      dropzone.addEventListener(name, function (e) { e.preventDefault(); dropzone.classList.add("is-dragging"); });
-    });
-    ["dragleave", "drop"].forEach(function (name) {
-      dropzone.addEventListener(name, function (e) { e.preventDefault(); dropzone.classList.remove("is-dragging"); });
-    });
-    dropzone.addEventListener("drop", function (e) {
-      e.stopPropagation();
-      document.body.classList.remove("is-dragging-file");
-      importFiles(e.dataTransfer.files);
-      document.getElementById("app").scrollIntoView({ behavior: "smooth" });
-    });
-    dropzone.addEventListener("click", function () { $("hero-file-input").click(); });
-    dropzone.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("hero-file-input").click(); }
-    });
+    if (dropzone) {
+      // Landing card is a demo preview now — import lives behind signup.
+      dropzone.addEventListener("click", function () {
+        document.getElementById("app").scrollIntoView({ behavior: "smooth" });
+      });
+      dropzone.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          document.getElementById("app").scrollIntoView({ behavior: "smooth" });
+        }
+      });
+    }
     document.addEventListener("dragover", function (e) {
       e.preventDefault();
       document.body.classList.add("is-dragging-file");
@@ -1583,8 +1664,14 @@
       askToggle.setAttribute("aria-expanded", show ? "true" : "false");
       if (show) $("ai-question-input").focus();
     }
-    askToggle.addEventListener("click", function () { toggleAsk(); });
-    $("capture-ask-button").addEventListener("click", function () { toggleAsk(true); });
+    askToggle.addEventListener("click", function () {
+      if (!accessState().canAccess) { guardWrite("ask your notes"); return; }
+      toggleAsk();
+    });
+    $("capture-ask-button").addEventListener("click", function () {
+      if (!accessState().canAccess) { guardWrite("ask your notes"); return; }
+      toggleAsk(true);
+    });
     if (window.localStorage.getItem(AI_KEY_STORAGE)) {
       $("ai-key-input").placeholder = "Key saved in this browser (paste to replace)";
     }
@@ -1609,6 +1696,7 @@
     var mobileCapture = $("mobile-capture-link"), mobileSearch = $("mobile-search-link");
     var mobileImport = $("mobile-import-link");
     if (mobileImport) mobileImport.addEventListener("click", function () {
+      if (!guardWrite("import your Mem or Evernote library")) return;
       setTimeout(function () { $("app-file-input").click(); }, 350);
     });
     if (mobileCapture) mobileCapture.addEventListener("click", function () {
@@ -1620,7 +1708,23 @@
 
 
     /* ---------- trial banner + super admin ---------- */
+    function applyAccessUI() {
+      var a = accessState();
+      document.body.classList.toggle("is-demo", !!a.demo);
+      document.body.classList.toggle("is-locked", !!a.locked);
+      var demoBanner = $("demo-banner");
+      if (demoBanner) demoBanner.hidden = !a.demo;
+      var lock = $("lock-screen");
+      if (lock) lock.hidden = !a.locked;
+      var title = $("app-title");
+      if (title) title.textContent = a.locked ? "Your library is locked"
+        : a.demo ? "Try the demo" : "The library";
+      var eyebrow = $("app-eyebrow");
+      if (eyebrow) eyebrow.textContent = a.locked ? "Trial ended"
+        : a.demo ? "Demo — sample notes, nothing saves" : "Your notes, synced";
+    }
     function renderTrialBanner() {
+      applyAccessUI();
       var banner = $("trial-banner");
       if (!banner) return;
       if (!backend.user || !backend.profile) { banner.hidden = true; return; }
@@ -1637,10 +1741,10 @@
         banner.hidden = false;
         banner.className = "trial-banner is-expired";
         banner.innerHTML = "<strong>Your 14-day trial has ended.</strong> " +
-          "Your library is read-only — reading, search, and export still " +
-          "work, and nothing is deleted. Upgrade to keep writing: " +
-          "Personal $7.99/mo or Pro $9.99/mo. Checkout is opening soon. " +
-          '<a href="#pricing">See pricing</a>';
+          "Your library is locked and your notes are kept safe — upgrade " +
+          "to get back in: Personal $7.99/mo or Pro $9.99/mo, the price " +
+          "you remember, locked in. Checkout is opening soon. " +
+          '<a href="#pricing">Upgrade</a>';
       } else {
         banner.hidden = true;
       }
@@ -1788,10 +1892,11 @@
       var label = $("auth-state"), toggle = $("auth-toggle");
       var signout = $("auth-signout"), syncNote = $("sync-note");
       if (!backend.configured) {
-        label.textContent = "Local only — accounts opening soon";
+        label.textContent = "Demo — accounts opening soon";
         toggle.textContent = "Sign in";
-        syncNote.textContent = "Local only — sign in to sync once accounts open. " +
-          "Guest notes live in this browser (IndexedDB); export a backup ZIP regularly.";
+        syncNote.textContent = "Demo with sample notes. Start your free " +
+          "14-day trial to import your real library.";
+        applyAccessUI();
         return;
       }
       if (backend.user) {
@@ -1804,12 +1909,14 @@
         syncNote.textContent = "Synced to your account (" + backend.user.email +
           "). Offline edits queue and sync on reconnect.";
       } else {
-        label.textContent = "Local only — sign in to sync";
+        label.textContent = "Demo — sample notes only";
         toggle.textContent = "Sign in";
         signout.hidden = true;
-        syncNote.textContent = "Local only — sign in to sync. Guest notes live in " +
-          "this browser (IndexedDB); export a backup ZIP regularly.";
+        syncNote.textContent = "Demo: click through sample notes — nothing " +
+          "saves. Start your free 14-day trial (no card) to import your " +
+          "Mem or Evernote library for real.";
       }
+      applyAccessUI();
     }
     function afterSignIn(user, isNewSession) {
       backend.user = user;
@@ -1817,8 +1924,10 @@
       return fetchProfile().then(function () {
         renderTrialBanner();
         renderAdminVisibility();
+        if (accessState().locked) return { remote: -1 };
         return pullAndMerge();
       }).then(function (result) {
+        if (result.remote === -1) return refresh();
         return localStore.listNotes().then(function (localNotes) {
           var localOnly = localNotes.filter(function (n) {
             return !n.deletedAt && queueIds("notes").indexOf(n.id) < 0;
@@ -1894,7 +2003,7 @@
         renderAuthState();
         renderTrialBanner();
         renderAdminVisibility();
-        setAuthStatus("Signed out. Your notes stay in this browser; nothing was deleted.");
+        setAuthStatus("Signed out. Back to the demo — sign in to reach your library.");
         return refresh();
       });
     });
@@ -1960,7 +2069,9 @@
     }
 
     refresh().then(function () {
-      if (!liveNotes().length) {
+      if (accessState().demo) {
+        setStatus("Demo mode: sample notes only, nothing saves. Start your free 14-day trial to import your real library.");
+      } else if (!liveNotes().length && !accessState().locked) {
         setStatus("Welcome. Import your Mem ZIP or Evernote ENEX, load sample notes, or capture a thought.");
       }
     }).catch(function (error) {

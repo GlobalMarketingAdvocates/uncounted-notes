@@ -6,6 +6,26 @@
   <title>Mindtrotter — Your mind roams. Your notes follow. Import from Mem or Evernote in minutes.</title>
   <meta name="description" content="Moving from Mem or leaving Evernote? Try the Mindtrotter demo, then start a free 14-day trial (no card) and import your Mem ZIP or Evernote ENEX — notes, collections, tags, and dates preserved. Personal $7.99/mo, the price you remember, locked in: we will never raise your price on you.">
   <link rel="stylesheet" href="styles.css">
+  <script>
+    /* Signed-in users land on the dashboard, never the landing page.
+       If a saved session exists, hide landing sections before first
+       paint; app.js confirms the session and switches views. */
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf("sb-") === 0 && k.indexOf("-auth-token") > 0) {
+          document.documentElement.classList.add("session-pending");
+          break;
+        }
+      }
+    } catch (e) { /* private mode: app.js still routes after load */ }
+    /* Safety: never leave landing hidden if session check stalls. */
+    setTimeout(function () {
+      if (!document.body || !document.body.classList.contains("is-signed-in")) {
+        document.documentElement.classList.remove("session-pending");
+      }
+    }, 4000);
+  </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="apple-touch-icon" href="assets/icon-combined.svg">
   <link rel="manifest" href="manifest.webmanifest">
@@ -16,7 +36,7 @@
   <meta property="og:title" content="Mindtrotter — Your mind roams. Your notes follow.">
   <meta property="og:image" content="assets/icon-combined.svg">
 </head>
-<body>
+<body data-view="landing">
   <a class="skip-link" href="#app">Skip to your notes</a>
   <header class="site-header">
     <a class="brand" href="#top" aria-label="Mindtrotter home">
@@ -24,7 +44,7 @@
       <img class="brand-wordmark" src="assets/wordmark-light.svg" alt="Mindtrotter" height="34">
       <img class="brand-combined" src="assets/icon-combined.svg" alt="Mindtrotter" width="46" height="46">
     </a>
-    <nav aria-label="Main">
+    <nav aria-label="Main" class="landing-only">
       <a href="#from-mem">Moving from Mem</a>
       <a href="#from-evernote">Leaving Evernote</a>
       <a href="#migrate">How import works</a>
@@ -35,11 +55,12 @@
     <span class="auth-state" id="auth-state">Demo — sample notes only</span>
     <button class="button button-small button-ghost" type="button" id="auth-toggle">Sign in</button>
     <button class="button button-small button-ghost" type="button" id="admin-toggle" hidden>Admin</button>
-    <button class="button button-small button-primary header-import" type="button" data-start-trial>Start your free trial</button>
+    <button class="button button-small button-ghost" type="button" id="header-signout" hidden>Sign out</button>
+    <button class="button button-small button-primary header-import landing-only" type="button" data-start-trial>Start your free trial</button>
   </header>
 
   <main id="top">
-    <section class="hero" aria-labelledby="hero-title">
+    <section class="hero landing-only" aria-labelledby="hero-title">
       <div class="hero-copy">
         <img class="hero-app-icon" src="assets/icon-combined.svg" alt="Mindtrotter app icon" width="104" height="104">
         <p class="eyebrow">For people whose notes app started counting — or started closing. No feed, no rot.</p>
@@ -78,26 +99,26 @@
       </div>
     </section>
 
-    <section class="trust-strip" aria-label="What v1 does and does not do">
+    <section class="trust-strip landing-only" aria-label="What v1 does and does not do">
       <p><strong>Honest status:</strong> import, search, edit, export, accounts, and sync work today, with a 14-day free trial. Hosted AI and checkout are opening soon (AI is bring-your-own-key until then) — we would rather tell you that plainly than fake it.</p>
     </section>
 
 
-    <section class="section" id="from-mem" aria-labelledby="from-mem-title">
+    <section class="section landing-only" id="from-mem" aria-labelledby="from-mem-title">
       <p class="eyebrow">Moving from Mem?</p>
       <h2 id="from-mem-title">Your notes go read-only December 18.</h2>
       <p class="section-body">Mem announced it's shutting down: notes turn read-only on <strong>December 18, 2026</strong>, and the service closes <strong>January 15, 2027</strong>. After that, the export on your computer is the only copy left. Don't just download a ZIP and let it sit in a folder — start your free trial, import it into Mindtrotter, and your notes are alive again: searchable, organized by your collections, dates intact.</p>
       <p class="section-body"><strong>Small print:</strong> do a first export now, and a final one after December 18 when nothing can change anymore. Mem Chat history and Mem's AI layer aren't in the export ZIP, so no importer can bring them.</p>
     </section>
 
-    <section class="section" id="from-evernote" aria-labelledby="from-evernote-title">
+    <section class="section landing-only" id="from-evernote" aria-labelledby="from-evernote-title">
       <p class="eyebrow">Leaving Evernote?</p>
       <h2 id="from-evernote-title">50 notes is not a free plan. It's a countdown.</h2>
       <p class="section-body">Evernote's free plan now holds 50 notes on one device. Starter is $99 a year and stops at 1,000 notes. If your archive is bigger than that, the uncapped plan is $249.99 a year. Mindtrotter doesn't play that game: Personal is <strong>$7.99 a month</strong> — the price Evernote charged before the squeeze — whether you have 60 notes or 60,000. Export your notebooks as ENEX files, start your free trial, import them, and your tags and dates come with you.</p>
       <p class="section-body"><strong>Small print:</strong> ENEX export only works in the Evernote desktop app for Mac or Windows. One file per notebook; import them all at once. Decrypt encrypted notes first — they export locked otherwise.</p>
     </section>
 
-    <section class="section" id="migrate" aria-labelledby="migrate-title">
+    <section class="section landing-only" id="migrate" aria-labelledby="migrate-title">
       <p class="eyebrow">The 2-minute move</p>
       <h2 id="migrate-title">Your history comes with you.</h2>
       <div class="steps">
@@ -120,7 +141,7 @@
     </section>
 
 
-    <section class="section" id="best-of-both" aria-labelledby="best-title">
+    <section class="section landing-only" id="best-of-both" aria-labelledby="best-title">
       <p class="eyebrow">The best of both</p>
       <h2 id="best-title">Evernote's familiarity. Mem's polish. Neither one's pricing.</h2>
       <p class="section-body">Notebooks, tags, and a three-pane library your archive already knows how to live in — plus capture-first speed, collections a note can belong to more than one of, and optional ask-your-notes AI with your own key. What we left behind: note caps, device caps, $249.99 renewals, and shutdown countdowns.</p>
@@ -148,6 +169,28 @@
       </div>
     </section>
 
+
+    <section class="login-view" id="login-view" hidden aria-labelledby="auth-title">
+      <button class="button button-ghost button-small" type="button" id="login-back">&larr; Back to home</button>
+      <div class="auth-panel" id="auth-panel">
+        <h3 id="auth-title">Start your free 14-day trial</h3>
+        <p id="auth-copy">Create an account — no card — for 14 days of full access: import your whole Mem or Evernote library, search it, sync it. Then Personal is $7.99/mo, locked in. We will never raise your price on you.</p>
+        <p class="account-plan" id="account-plan" hidden></p>
+        <form id="auth-form" class="auth-form">
+          <label class="field auth-credential"><span>Email</span>
+            <input id="auth-email" type="email" autocomplete="email" required></label>
+          <label class="field auth-credential"><span>Password</span>
+            <input id="auth-password" type="password" autocomplete="current-password" required minlength="6"></label>
+          <div class="auth-actions">
+            <button class="button button-primary auth-credential" type="submit" id="auth-signin">Sign in</button>
+            <button class="button button-ghost auth-credential" type="button" id="auth-signup">Start free trial</button>
+            <button class="button button-ghost" type="button" id="auth-signout" hidden>Sign out</button>
+          </div>
+        </form>
+        <p class="status" id="auth-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
     <section class="section app-section" id="app" aria-labelledby="app-title">
       <div class="app-heading">
         <div>
@@ -157,22 +200,6 @@
         <p class="app-note" id="sync-note">Demo: click through sample notes — nothing saves. Start your free 14-day trial (no card) to import your Mem or Evernote library for real.</p>
       </div>
 
-      <div class="auth-panel" id="auth-panel" hidden>
-        <h3 id="auth-title">Start your free 14-day trial</h3>
-        <p id="auth-copy">Create an account — no card — for 14 days of full access: import your whole Mem or Evernote library, search it, sync it. Then Personal is $7.99/mo, locked in. We will never raise your price on you.</p>
-        <form id="auth-form" class="auth-form">
-          <label class="field"><span>Email</span>
-            <input id="auth-email" type="email" autocomplete="email" required></label>
-          <label class="field"><span>Password</span>
-            <input id="auth-password" type="password" autocomplete="current-password" required minlength="6"></label>
-          <div class="auth-actions">
-            <button class="button button-primary" type="submit" id="auth-signin">Sign in</button>
-            <button class="button button-ghost" type="button" id="auth-signup">Start free trial</button>
-            <button class="button button-ghost" type="button" id="auth-signout" hidden>Sign out</button>
-          </div>
-        </form>
-        <p class="status" id="auth-status" role="status" aria-live="polite"></p>
-      </div>
 
       <div class="trial-banner" id="trial-banner" hidden></div>
 
@@ -302,7 +329,7 @@
       </div>
     </section>
 
-    <section class="section" id="roadmap" aria-labelledby="roadmap-title">
+    <section class="section landing-only" id="roadmap" aria-labelledby="roadmap-title">
       <p class="eyebrow">Roadmap</p>
       <h2 id="roadmap-title">Coming Q2 2027.</h2>
       <p class="section-body">Everything above works today, on the trial and on every paid plan — we do not gate features by plan. The only gate is time: 14 free days, then pick your price and keep going. Next up, landing in Q2 2027:</p>
@@ -317,7 +344,7 @@
       <p class="section-body">When they ship, trial and paid members get them all — no upsell tier, no feature hostage-taking.</p>
     </section>
 
-    <section class="section" id="pricing" aria-labelledby="pricing-title">
+    <section class="section landing-only" id="pricing" aria-labelledby="pricing-title">
       <p class="eyebrow">Pricing without a counter</p>
       <h2 id="pricing-title">The price you were happy with. Every note welcome.</h2>
       <div class="pricing-grid">
@@ -349,7 +376,7 @@
       </div>
     </section>
 
-    <section class="section" id="faq" aria-labelledby="faq-title">
+    <section class="section landing-only" id="faq" aria-labelledby="faq-title">
       <p class="eyebrow">Straight answers</p>
       <h2 id="faq-title">FAQ</h2>
       <div class="faq-list">
@@ -397,15 +424,22 @@
     </section>
   </main>
 
-  <nav class="mobile-nav" aria-label="App">
+  <nav class="mobile-nav landing-only" aria-label="Site">
     <a href="#app">Demo</a>
-    <a href="#app" id="mobile-capture-link">Capture</a>
-    <a href="#app" id="mobile-search-link">Search</a>
-    <a href="#app" id="mobile-import-link">Import</a>
     <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
+    <a href="#app" data-start-trial-link>Free trial</a>
   </nav>
 
-  <footer class="site-footer">
+  <nav class="mobile-nav mobile-nav-app" id="mobile-nav-app" aria-label="App" hidden>
+    <a href="#/app" id="mobile-notes-link">Notes</a>
+    <a href="#/app" id="mobile-capture-link">Capture</a>
+    <a href="#/app" id="mobile-search-link">Search</a>
+    <a href="#/app" id="mobile-import-link">Import</a>
+    <a href="#/app" id="mobile-account-link">Account</a>
+  </nav>
+
+  <footer class="site-footer landing-only">
     <p><strong data-brand-text>Mindtrotter</strong> — your mind roams, your notes follow. No feed, no rot. We never count your notes.</p>
     <p class="footer-note">Mindtrotter is an independent product. It is not affiliated with, endorsed by, or sponsored by Mem or Evernote. Mem and Evernote are trademarks of their respective owners, referenced here only to describe import compatibility.</p>
     <p class="footer-note">Demo notes are samples. Your library syncs to your private account. We never track or read your note content.</p>

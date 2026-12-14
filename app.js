@@ -469,6 +469,14 @@
              trialEndsAt: profile.trial_ends_at };
   }
   function canWrite(profile, now) { return trialState(profile, now).canWrite; }
+  /* View routing (James, Dec 14): logged out = landing page;
+   * logged in = app dashboard as its own screen; expired trial =
+   * standalone lock screen. Never the landing page while signed in. */
+  function viewForUser(user, profile, now) {
+    if (!user) return "landing";
+    if (!profile) return "dashboard"; // profile loading: don't flash landing
+    return trialState(profile, now).locked ? "locked" : "dashboard";
+  }
 
   var Pure = {
     escapeHtml: escapeHtml, decodeEntities: decodeEntities, slugify: slugify,
@@ -480,7 +488,8 @@
     parseEvernoteDate: parseEvernoteDate, enNoteToMarkdown: enNoteToMarkdown,
     parseEnex: parseEnex, searchNotes: searchNotes, planExport: planExport,
     dedupeKey: dedupeKey, contentHash: contentHash,
-    trialState: trialState, canWrite: canWrite, isAdminProfile: isAdminProfile
+    trialState: trialState, canWrite: canWrite, isAdminProfile: isAdminProfile,
+    viewForUser: viewForUser
   };
   if (typeof module !== "undefined" && module.exports) module.exports = Pure;
   if (typeof document === "undefined") return;
@@ -863,17 +872,16 @@
     return trialState(backend.profile);
   }
   function promptSignup(action) {
-    var panel = document.getElementById("auth-panel");
-    if (panel) panel.hidden = false;
+    /* Distinct login screen step: landing -> login -> dashboard. */
+    if (window.__mtShowLogin) window.__mtShowLogin("signup");
     setStatus("That's the demo — sample notes only, nothing saves here. " +
       "Start your free 14-day trial (no card) to " +
       (action || "use Mindtrotter for real") + ".", true);
     var authStatus = document.getElementById("auth-status");
     if (authStatus) authStatus.textContent =
       "Create your account to start the free 14-day trial — no card required.";
-    document.getElementById("app").scrollIntoView({ behavior: "smooth" });
     var email = document.getElementById("auth-email");
-    if (email) setTimeout(function () { email.focus(); }, 350);
+    if (email) setTimeout(function () { email.focus(); }, 150);
   }
   function guardWrite(action) {
     var a = accessState();
@@ -881,8 +889,7 @@
     if (a.demo) { promptSignup(action); return false; }
     setStatus("Your 14-day trial has ended and your library is locked. " +
       "Your notes are kept safe — upgrade to get back in.", true);
-    var pricing = document.getElementById("pricing");
-    if (pricing) pricing.scrollIntoView({ behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
     return false;
   }
   function demoNotes() {
@@ -1542,7 +1549,7 @@
     $("new-note-button").addEventListener("click", function () {
       if (!guardWrite("write new notes")) return;
       state.editingId = ""; state.selectedId = null; renderDetail();
-      document.getElementById("app").scrollIntoView({ behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
     $("export-button").addEventListener("click", exportZip);
     $("sample-button").addEventListener("click", loadSamples);
@@ -1553,10 +1560,7 @@
     });
     document.querySelectorAll("[data-start-trial]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        if (backend.user) {
-          document.getElementById("app").scrollIntoView({ behavior: "smooth" });
-          return;
-        }
+        if (backend.user) { showDashboard(); return; }
         promptSignup("import your library and use Mindtrotter for real");
       });
     });
@@ -1564,7 +1568,6 @@
       $(id).addEventListener("change", function (event) {
         importFiles(event.target.files);
         event.target.value = "";
-        document.getElementById("app").scrollIntoView({ behavior: "smooth" });
       });
     });
     var dropzone = $("hero-dropzone");
@@ -1592,7 +1595,6 @@
       document.body.classList.remove("is-dragging-file");
       if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
         importFiles(e.dataTransfer.files);
-        document.getElementById("app").scrollIntoView({ behavior: "smooth" });
       }
     });
 
@@ -1694,22 +1696,61 @@
       if (e.key === "Enter") askNotes();
     });
     var mobileCapture = $("mobile-capture-link"), mobileSearch = $("mobile-search-link");
-    var mobileImport = $("mobile-import-link");
-    if (mobileImport) mobileImport.addEventListener("click", function () {
+    var mobileImport = $("mobile-import-link"), mobileAccount = $("mobile-account-link");
+    var mobileNotes = $("mobile-notes-link");
+    if (mobileImport) mobileImport.addEventListener("click", function (e) {
+      e.preventDefault();
       if (!guardWrite("import your Mem or Evernote library")) return;
-      setTimeout(function () { $("app-file-input").click(); }, 350);
+      $("app-file-input").click();
     });
-    if (mobileCapture) mobileCapture.addEventListener("click", function () {
-      setTimeout(function () { els["capture-input"].focus(); }, 350);
+    if (mobileCapture) mobileCapture.addEventListener("click", function (e) {
+      e.preventDefault(); window.scrollTo({ top: 0 });
+      els["capture-input"].focus();
     });
-    if (mobileSearch) mobileSearch.addEventListener("click", function () {
-      setTimeout(function () { els["search-input"].focus(); }, 350);
+    if (mobileSearch) mobileSearch.addEventListener("click", function (e) {
+      e.preventDefault(); window.scrollTo({ top: 0 });
+      els["search-input"].focus();
+    });
+    if (mobileNotes) mobileNotes.addEventListener("click", function (e) {
+      e.preventDefault(); showDashboard();
+    });
+    if (mobileAccount) mobileAccount.addEventListener("click", function (e) {
+      e.preventDefault(); openAccount();
+    });
+    document.querySelectorAll("[data-start-trial-link]").forEach(function (link) {
+      link.addEventListener("click", function (e) {
+        e.preventDefault();
+        promptSignup("import your library and use Mindtrotter for real");
+      });
     });
 
 
     /* ---------- trial banner + super admin ---------- */
+    var loginOpen = false;
+    function placeAuthPanel(inDashboard) {
+      var panel = $("auth-panel");
+      if (!panel) return;
+      if (inDashboard) {
+        var app = document.getElementById("app");
+        var banner = $("trial-banner");
+        if (panel.parentNode !== app) app.insertBefore(panel, banner);
+      } else {
+        var login = $("login-view");
+        if (login && panel.parentNode !== login) login.appendChild(panel);
+        panel.hidden = false;
+      }
+    }
     function applyAccessUI() {
       var a = accessState();
+      var view = (!backend.user && loginOpen) ? "login"
+        : viewForUser(backend.user, backend.profile);
+      document.documentElement.classList.remove("session-pending");
+      document.body.dataset.view = view;
+      document.body.classList.toggle("is-signed-in",
+        view === "dashboard" || view === "locked");
+      document.body.classList.toggle("is-login", view === "login");
+      var loginView = $("login-view");
+      if (loginView) loginView.hidden = view !== "login";
       document.body.classList.toggle("is-demo", !!a.demo);
       document.body.classList.toggle("is-locked", !!a.locked);
       var demoBanner = $("demo-banner");
@@ -1718,10 +1759,64 @@
       if (lock) lock.hidden = !a.locked;
       var title = $("app-title");
       if (title) title.textContent = a.locked ? "Your library is locked"
-        : a.demo ? "Try the demo" : "The library";
+        : a.demo ? "Try the demo" : "Your library";
       var eyebrow = $("app-eyebrow");
       if (eyebrow) eyebrow.textContent = a.locked ? "Trial ended"
-        : a.demo ? "Demo — sample notes, nothing saves" : "Your notes, synced";
+        : a.demo ? "Demo — sample notes, nothing saves" : "Dashboard — your notes, synced";
+      var headerSignout = $("header-signout");
+      if (headerSignout) headerSignout.hidden = !backend.user;
+      var mobileApp = $("mobile-nav-app");
+      if (mobileApp) mobileApp.hidden = !backend.user;
+      var brand = document.querySelector(".brand");
+      if (brand) brand.setAttribute("href", backend.user ? "#/app" : "#top");
+      return view;
+    }
+    function setHash(hash) {
+      if (window.location.hash !== hash) {
+        try { history.replaceState(null, "", hash); }
+        catch (e) { window.location.hash = hash; }
+      }
+    }
+    function showDashboard() {
+      loginOpen = false;
+      applyAccessUI();
+      setHash("#/app");
+      window.scrollTo({ top: 0 });
+    }
+    function showLanding() {
+      loginOpen = false;
+      applyAccessUI();
+      setHash("#top");
+      window.scrollTo({ top: 0 });
+    }
+    function showLogin(mode) {
+      if (backend.user) { showDashboard(); return; }
+      loginOpen = true;
+      placeAuthPanel(false);
+      if (mode === "signup") {
+        $("auth-title").textContent = "Start your free 14-day trial";
+        $("auth-copy").textContent = "Create an account — no card — for 14 days of full access: import your whole Mem or Evernote library, search it, sync it. Then Personal is $7.99/mo, locked in. We will never raise your price on you.";
+      } else {
+        $("auth-title").textContent = "Welcome back";
+        $("auth-copy").textContent = "Sign in to your Mindtrotter dashboard — your library, exactly where you left it.";
+      }
+      applyAccessUI();
+      setHash("#/login");
+      window.scrollTo({ top: 0 });
+      var email = $("auth-email");
+      if (email) setTimeout(function () { email.focus(); }, 100);
+    }
+    window.__mtShowLogin = showLogin;
+    var loginBack = $("login-back");
+    if (loginBack) loginBack.addEventListener("click", showLanding);
+    function openAccount() {
+      /* Account opens inside the dashboard — never scrolls to demo. */
+      if (!backend.user) { promptSignup("reach your library"); return; }
+      showDashboard();
+      placeAuthPanel(true);
+      var panel = $("auth-panel");
+      panel.hidden = !panel.hidden;
+      window.scrollTo({ top: 0 });
     }
     function renderTrialBanner() {
       applyAccessUI();
@@ -1736,7 +1831,9 @@
           " day" + (t.daysRemaining === 1 ? "" : "s") +
           " left of full access. Import everything, search it all — then " +
           "Personal is $7.99/mo, the price Evernote used to charge. " +
-          '<a href="#pricing">See pricing</a>';
+          '<button type="button" class="button button-primary button-small" ' +
+          'data-upgrade="personal" data-interval="monthly" data-migration="false">' +
+          "Upgrade — Personal $7.99/mo</button>";
       } else if (t.status === "expired") {
         banner.hidden = false;
         banner.className = "trial-banner is-expired";
@@ -1744,7 +1841,9 @@
           "Your library is locked and your notes are kept safe — upgrade " +
           "to get back in: Personal $7.99/mo or Pro $9.99/mo, the price " +
           "you remember, locked in. Checkout is opening soon. " +
-          '<a href="#pricing">Upgrade</a>';
+          '<button type="button" class="button button-primary button-small" ' +
+          'data-upgrade="personal" data-interval="monthly" data-migration="false">' +
+          "Upgrade — Personal $7.99/mo</button>";
       } else {
         banner.hidden = true;
       }
@@ -1835,7 +1934,7 @@
       var panel = $("admin-panel");
       panel.hidden = !panel.hidden;
       if (!panel.hidden) {
-        panel.scrollIntoView({ behavior: "smooth" });
+        showDashboard();
         loadAdminUsers();
       }
     });
@@ -1908,7 +2007,22 @@
           ". Notes sync to your account; this browser keeps a local cache for offline use.";
         syncNote.textContent = "Synced to your account (" + backend.user.email +
           "). Offline edits queue and sync on reconnect.";
+        var plan = $("account-plan");
+        if (plan) {
+          var t = backend.profile ? trialState(backend.profile) : null;
+          plan.hidden = false;
+          plan.textContent = !t ? "Account: " + backend.user.email
+            : t.status === "admin" ? "Super admin — full access, no charge."
+            : t.status === "paid" ? "Paid plan — full access. Price locked in."
+            : t.status === "trial" ? "Free trial" +
+                (t.daysRemaining !== null ? " — " + t.daysRemaining + " day" +
+                  (t.daysRemaining === 1 ? "" : "s") + " left" : "") +
+                ". Full access, no card on file."
+            : "Trial ended — upgrade to unlock your library.";
+        }
       } else {
+        var planEl = $("account-plan");
+        if (planEl) planEl.hidden = true;
         label.textContent = "Demo — sample notes only";
         toggle.textContent = "Sign in";
         signout.hidden = true;
@@ -1920,13 +2034,17 @@
     }
     function afterSignIn(user, isNewSession) {
       backend.user = user;
+      $("auth-panel").hidden = true;
       renderAuthState();
+      showDashboard();
       return fetchProfile().then(function () {
         renderTrialBanner();
         renderAdminVisibility();
         if (accessState().locked) return { remote: -1 };
         return pullAndMerge();
       }).then(function (result) {
+        renderAuthState(); renderTrialBanner(); renderAdminVisibility();
+        if (accessState().locked) { showDashboard(); return refresh(); }
         if (result.remote === -1) return refresh();
         return localStore.listNotes().then(function (localNotes) {
           var localOnly = localNotes.filter(function (n) {
@@ -1956,17 +2074,11 @@
       });
     }
     $("auth-toggle").addEventListener("click", function () {
-      var panel = $("auth-panel");
-      panel.hidden = !panel.hidden;
-      if (!panel.hidden) {
-        document.getElementById("app").scrollIntoView({ behavior: "smooth" });
-        if (!backend.configured) {
-          setAuthStatus("Accounts are opening soon — the backend isn't connected " +
-            "to this build yet. Everything works locally in the meantime; " +
-            "your notes will migrate when you sign in.", false);
-        } else if (!backend.user) {
-          $("auth-email").focus();
-        }
+      if (backend.user) { openAccount(); return; }
+      showLogin("signin");
+      if (!backend.configured) {
+        setAuthStatus("Accounts are opening soon — the backend isn't connected " +
+          "to this build yet.", false);
       }
     });
     $("auth-form").addEventListener("submit", function (event) {
@@ -1995,34 +2107,42 @@
           setAuthStatus("Account created. Check your email to confirm, then sign in.");
         }).catch(function (error) { setAuthStatus(error.message, true); });
     });
-    $("auth-signout").addEventListener("click", function () {
+    function handleSignOut() {
       if (!backend.client) return;
       backend.client.auth.signOut().then(function () {
         backend.user = null;
         backend.profile = null;
+        $("auth-panel").hidden = true;
+        var adminPanel = $("admin-panel");
+        if (adminPanel) adminPanel.hidden = true;
         renderAuthState();
         renderTrialBanner();
         renderAdminVisibility();
-        setAuthStatus("Signed out. Back to the demo — sign in to reach your library.");
+        showLanding();
+        setAuthStatus("Signed out. Sign in to reach your library.");
         return refresh();
       });
-    });
-    document.querySelectorAll("[data-upgrade]").forEach(function (button) {
-      button.addEventListener("click", function () {
+    }
+    $("auth-signout").addEventListener("click", handleSignOut);
+    var headerSignoutBtn = $("header-signout");
+    if (headerSignoutBtn) headerSignoutBtn.addEventListener("click", handleSignOut);
+    document.addEventListener("click", function (event) {
+      var button = event.target.closest("[data-upgrade]");
+      if (!button) return;
+      (function () {
         var plan = button.dataset.upgrade;
         var interval = button.dataset.interval || "monthly";
         var migration = button.dataset.migration === "true";
+        if (!backend.user) {
+          promptSignup("upgrade and unlock your library");
+          setAuthStatus("Create your free 14-day trial account first, then upgrade — so your plan attaches to your library.");
+          return;
+        }
+        showDashboard();
         if (!backend.configured) {
           setStatus("Checkout opening soon — Personal will be $7.99/mo " +
             "($69.99/yr), Pro $9.99/mo ($99.99/yr), migration first year " +
             "half price. Your 14-day trial is free today.");
-          document.getElementById("app").scrollIntoView({ behavior: "smooth" });
-          return;
-        }
-        if (!backend.user) {
-          $("auth-panel").hidden = false;
-          setAuthStatus("Create your free 14-day trial account first, then upgrade — so your plan attaches to your library.");
-          document.getElementById("app").scrollIntoView({ behavior: "smooth" });
           return;
         }
         setStatus("Opening checkout…");
@@ -2036,7 +2156,7 @@
             setStatus("Checkout opening soon — you're signed in and your " +
               "migration price will be honored when billing starts.");
           });
-      });
+      })();
     });
     document.addEventListener("click", function (event) {
       var link = event.target.closest("a[data-storage-path]");
@@ -2055,17 +2175,35 @@
     });
     window.addEventListener("online", function () { flushQueue().then(refresh); });
     renderAuthState();
+    window.addEventListener("hashchange", function () {
+      if (!backend.user && window.location.hash === "#/login") {
+        showLogin("signin");
+      } else if (backend.user && window.location.hash !== "#/app") {
+        /* Signed in: landing anchors don't exist — stay on dashboard. */
+        showDashboard();
+      } else if (!backend.user && window.location.hash === "#/app") {
+        document.getElementById("app").scrollIntoView({ behavior: "smooth" });
+      }
+    });
     if (backend.client) {
       backend.client.auth.getSession().then(function (res) {
         var session = res.data && res.data.session;
         if (session && session.user) return afterSignIn(session.user, false);
-      }).catch(function () { /* backend paused: local mode */ });
+        applyAccessUI(); /* no session: landing */
+      }).catch(function () { applyAccessUI(); });
       backend.client.auth.onAuthStateChange(function (event, session) {
         if (event === "SIGNED_OUT") {
           backend.user = null; backend.profile = null;
+          $("auth-panel").hidden = true;
           renderAuthState(); renderTrialBanner(); renderAdminVisibility();
+          showLanding(); refresh();
+        } else if (event === "SIGNED_IN" && session && session.user &&
+                   !backend.user) {
+          afterSignIn(session.user, true);
         }
       });
+    } else {
+      applyAccessUI();
     }
 
     refresh().then(function () {

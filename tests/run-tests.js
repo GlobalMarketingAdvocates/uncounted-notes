@@ -246,4 +246,22 @@ test("admin gating: only is_admin === true counts; admin always writes", () => {
   assert.strictEqual(t.canWrite, true);
 });
 
+test("view routing: guest=landing, signed-in=dashboard, expired=locked", () => {
+  const user = { id: "u1", email: "a@example.com" };
+  const now = "2026-12-14T12:00:00.000Z";
+  assert.strictEqual(U.viewForUser(null, null, now), "landing");
+  assert.strictEqual(U.viewForUser(user, null, now), "dashboard");
+  assert.strictEqual(U.viewForUser(user,
+    { plan: "trial", plan_status: "trialing", trial_ends_at: "2026-12-28T12:00:00.000Z" }, now),
+    "dashboard");
+  assert.strictEqual(U.viewForUser(user,
+    { plan: "personal", plan_status: "active", trial_ends_at: "2026-01-01T00:00:00.000Z" }, now),
+    "dashboard");
+  assert.strictEqual(U.viewForUser(user,
+    { is_admin: true, plan: "free" }, now), "dashboard");
+  assert.strictEqual(U.viewForUser(user,
+    { plan: "trial", plan_status: "trialing", trial_ends_at: "2026-12-01T12:00:00.000Z" }, now),
+    "locked");
+});
+
 console.log("\n" + passed + " tests passed" + (process.exitCode ? " (with failures)" : ""));
